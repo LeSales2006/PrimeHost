@@ -1,0 +1,545 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Georgia', serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #e7e0cf;
+  color: #000;
+  overflow-x: hidden;
+}
+
+/* HEADER - IGUAL AO HOME */
+header {
+  background-color: rgba(0, 0, 0, 0.95);
+  color: #d4af37;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 50px;
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+header.scrolled {
+  padding: 10px 50px;
+  background-color: rgba(0, 0, 0, 0.98);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo img {
+  height: 40px;
+}
+
+.logo-letras {
+  display: flex;
+  gap: 5px;
+}
+
+.letra-p, .letra-h {
+  font-size: 28px;
+  font-weight: bold;
+  color: #d4af37;
+  text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+.menu {
+  display: flex;
+  gap: 30px;
+}
+
+.menu a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  transition: color 0.3s;
+  position: relative;
+}
+
+.menu a::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #d4af37;
+  transition: width 0.3s;
+}
+
+.menu a:hover::after {
+  width: 100%;
+}
+
+.menu a:hover {
+  color: #d4af37;
+}
+
+header h1 {
+  font-size: 18px;
+  color: #d4af37;
+}
+
+/* HERO SOBRE */
+.hero-sobre {
+  height: 60vh;
+  min-height: 400px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 70px;
+  overflow: hidden;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.5) 100%);
+}
+
+.hero-sobre::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+  animation: zoomHero 20s ease infinite;
+}
+
+@keyframes zoomHero {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: white;
+}
+
+.hero-title {
+  font-size: 60px;
+  color: #d4af37;
+  text-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+  letter-spacing: 5px;
+  margin-bottom: 20px;
+}
+
+.hero-subtitle {
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+/* CONTAINER */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 20px;
+}
+
+/* TÍTULOS */
+.section-title {
+  font-size: 42px;
+  text-align: center;
+  margin-bottom: 50px;
+  position: relative;
+}
+
+.title-gold {
+  color: #d4af37;
+  font-size: 30px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.title-line {
+  display: block;
+  width: 80px;
+  height: 3px;
+  background: linear-gradient(90deg, #d4af37, transparent);
+  margin: 15px auto 0;
+}
+
+.title-line.center {
+  background: linear-gradient(90deg, transparent, #d4af37, transparent);
+}
+
+/* HISTÓRIA */
+.historia-section {
+  background: #fff;
+}
+
+.historia-section .container {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+.historia-content {
+  flex: 1;
+}
+
+.historia-texto {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.historia-imagem {
+  flex: 1;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.historia-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.historia-imagem:hover img {
+  transform: scale(1.05);
+}
+
+/* MISSÃO, VISÃO E VALORES */
+.missao-section {
+  background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+  color: #fff;
+}
+
+.missao-section .section-title {
+  color: #fff;
+}
+
+.missao-section .section-title .title-gold {
+  color: #d4af37;
+}
+
+.cards-container {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.card-mvv {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 40px 30px;
+  text-align: center;
+  width: 320px;
+  transition: all 0.4s;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.card-mvv:hover {
+  transform: translateY(-15px);
+  border-color: rgba(212, 175, 55, 0.5);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.card-icon {
+  font-size: 50px;
+  margin-bottom: 20px;
+}
+
+.card-mvv h3 {
+  color: #d4af37;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.card-mvv p {
+  color: #ccc;
+  line-height: 1.6;
+}
+
+/* TIME GL */
+.time-section {
+  background: #fff;
+}
+
+.time-content {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.time-logo img {
+  height: 80px;
+  margin-bottom: 30px;
+}
+
+.time-texto {
+  font-size: 18px;
+  line-height: 1.8;
+  color: #333;
+  margin-bottom: 40px;
+}
+
+.time-valores {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.time-valores span {
+  background: #d4af37;
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+/* ESTATÍSTICAS */
+.estatisticas-section {
+  background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+  color: #fff;
+}
+
+.estatisticas-grid {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+.estatistica-item {
+  text-align: center;
+}
+
+.estatistica-numero {
+  font-size: 48px;
+  font-weight: bold;
+  color: #d4af37;
+  margin-bottom: 10px;
+}
+
+.estatistica-label {
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+/* CONTATO */
+.contato-section {
+  background: #fff;
+}
+
+.contato-grid {
+  display: flex;
+  gap: 50px;
+  flex-wrap: wrap;
+}
+
+.contato-info {
+  flex: 1;
+  background: #f5f5f5;
+  padding: 40px;
+  border-radius: 15px;
+}
+
+.contato-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+  font-size: 18px;
+}
+
+.contato-icon {
+  font-size: 24px;
+  width: 40px;
+}
+
+.contato-form {
+  flex: 1;
+}
+
+.contato-form input,
+.contato-form textarea {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 15px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.contato-form input:focus,
+.contato-form textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #d4af37;
+}
+
+.contato-form button {
+  width: 100%;
+  padding: 15px;
+  background: #5a5a5a;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.contato-form button:hover {
+  background: #d4af37;
+  color: #000;
+}
+
+/* FOOTER */
+footer {
+  background: #000;
+  padding: 50px 0 20px;
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.logo-footer img {
+  height: 50px;
+  margin-bottom: 20px;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.footer-links a {
+  color: #d4af37;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s;
+}
+
+.footer-links a:hover {
+  color: #fff;
+}
+
+.footer-contacts {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+  color: #999;
+  font-size: 14px;
+}
+
+.footer-copyright {
+  color: #666;
+  font-size: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #222;
+}
+
+/* RESPONSIVO */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    padding: 15px 20px;
+    gap: 10px;
+  }
+
+  .menu {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .hero-title {
+    font-size: 40px;
+  }
+
+  .hero-subtitle {
+    font-size: 16px;
+  }
+
+  .section-title {
+    font-size: 32px;
+  }
+
+
+  .container {
+    padding: 40px 20px;
+  }
+
+  .cards-container {
+    gap: 20px;
+  }
+
+  .card-mvv {
+    width: 100%;
+  }
+
+  .estatisticas-grid {
+    gap: 30px;
+  }
+
+  .contato-grid {
+    flex-direction: column;
+  }
+
+  .footer-links, .footer-contacts {
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+/* HISTÓRIA */
+.historia-section {
+  background: #fffbea;
+}
+
+/* TIME GL */
+.time-section {
+  background: #fffbea;
+}
+
+/* CONTATO */
+.contato-section {
+  background: #fffbea;
+}
