@@ -1,0 +1,13 @@
+package com.primehost.hotel;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class PrimehostHotelApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}

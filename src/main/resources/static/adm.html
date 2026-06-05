@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prime Host - Administração</title>
+  <link rel="stylesheet" href="css/adm.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <img src="img/logoph.png" alt="Logo Prime Host">
+      <div class="logo-letras">
+        <span class="letra-p">P</span>
+        <span class="letra-h">H</span>
+      </div>
+    </div>
+    <nav class="menu">
+      <a href="home.html">Home</a>
+      <a href="check-in.html">Check-in</a>
+      <a href="check-out.html">Check-out</a>
+      <a href="adm.html" class="ativo">Administração</a>
+      <a href="analise.html">Análise</a>
+    </nav>
+    <h1><a href="sobre.html" style="color: #d4af37; text-decoration: none;">Prime Host</a></h1>
+  </header>
+
+  <main>
+    <section class="hero-adm">
+      <div class="hero-overlay"></div>
+      <div class="hero-content" data-aos="fade-up" data-aos-duration="1500">
+        <h2 class="hero-title">Painel Administrativo</h2>
+        <p class="hero-subtitle">Gerencie tipos de quartos, unidades, áreas de lazer e sua conta</p>
+      </div>
+    </section>
+
+    <section class="tabs-section">
+      <div class="container">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="quartos-tipo">
+            <i class="fas fa-bed"></i> Tipos de Quartos
+          </button>
+          <button class="tab-btn" data-tab="quartos-unidades">
+            <i class="fas fa-door-open"></i> Quartos
+          </button>
+          <button class="tab-btn" data-tab="areas-lazer">
+            <i class="fas fa-swimmer"></i> Áreas de Lazer
+          </button>
+          <button class="tab-btn" data-tab="minha-conta">
+            <i class="fas fa-user-circle"></i> Minha Conta
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 1: TIPOS DE QUARTOS -->
+    <section id="quartos-tipo" class="admin-section active-section">
+      <div class="container">
+        <div class="section-header">
+          <h2><i class="fas fa-bed"></i> Tipos de Quartos</h2>
+          <button class="btn-primary" onclick="abrirModalTipoQuarto()">
+            <i class="fas fa-plus"></i> Novo Tipo de Quarto
+          </button>
+        </div>
+        <div class="cards-grid" id="tiposQuartosGrid"></div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: QUARTOS -->
+    <section id="quartos-unidades" class="admin-section">
+      <div class="container">
+        <div class="section-header">
+          <h2><i class="fas fa-door-open"></i> Quartos</h2>
+          <button class="btn-primary" onclick="abrirModalQuarto()">
+            <i class="fas fa-plus"></i> Novo Quarto
+          </button>
+        </div>
+        <div class="filtros-quartos">
+          <select id="filtroTipoQuarto" class="filtro-select">
+            <option value="todos">Todos os tipos</option>
+          </select>
+          <select id="filtroStatusQuarto" class="filtro-select">
+            <option value="todos">Todos os status</option>
+            <option value="disponivel">Disponível</option>
+            <option value="ocupado">Ocupado</option>
+            <option value="reservado">Reservado</option>
+            <option value="limpeza">Em Limpeza</option>
+          </select>
+          <div class="search-box-mini">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchQuarto" placeholder="Buscar por número...">
+          </div>
+        </div>
+        <div class="tabela-quartos-container">
+          <div class="table-wrapper">
+            <table class="tabela-quartos">
+              <thead>
+                <tr><th>Nº Quarto</th><th>Tipo</th><th>Status</th><th>Locatário Atual</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="quartosTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 3: ÁREAS DE LAZER -->
+    <section id="areas-lazer" class="admin-section">
+      <div class="container">
+        <div class="section-header">
+          <h2><i class="fas fa-swimmer"></i> Áreas de Lazer e Sociais</h2>
+          <button class="btn-primary" onclick="abrirModalAreaLazer()">
+            <i class="fas fa-plus"></i> Nova Área
+          </button>
+        </div>
+        <div class="cards-grid" id="areasLazerGrid"></div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 4: MINHA CONTA -->
+    <section id="minha-conta" class="admin-section">
+      <div class="container">
+        <div class="section-header">
+          <h2><i class="fas fa-user-circle"></i> Minha Conta</h2>
+          <button class="btn-primary" onclick="abrirModalEditarPerfil()">
+            <i class="fas fa-edit"></i> Editar Perfil
+          </button>
+        </div>
+        <div class="conta-container">
+          <div class="conta-card">
+            <div class="conta-card-header"><i class="fas fa-user"></i><h3>Dados Pessoais</h3></div>
+            <div class="conta-card-body" id="dadosPessoais"></div>
+          </div>
+          <div class="conta-card">
+            <div class="conta-card-header"><i class="fas fa-hotel"></i><h3>Dados do Hotel</h3></div>
+            <div class="conta-card-body" id="dadosHotel"></div>
+          </div>
+          <div class="conta-card">
+            <div class="conta-card-header"><i class="fas fa-chart-line"></i><h3>Resumo da Operação</h3></div>
+            <div class="conta-card-body" id="resumoOperacao"></div>
+          </div>
+          <div class="conta-card full-width">
+            <div class="conta-card-header">
+              <i class="fas fa-history"></i><h3>Atividades Recentes</h3>
+              <button class="btn-clear-history" onclick="limparHistorico()" title="Limpar histórico"><i class="fas fa-trash-alt"></i></button>
+            </div>
+            <div class="conta-card-body" id="historicoAtividades"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+              <!-- MODAL TIPO QUARTO -->
+              <div id="modalTipoQuarto" class="modal">
+                <div class="modal-content modal-lg">
+                  <div class="modal-header"><h3 id="modalTipoTitle"><i class="fas fa-bed"></i> Cadastrar Tipo de Quarto</h3><span class="modal-close" onclick="fecharModal('modalTipoQuarto')">&times;</span></div>
+                  <div class="modal-body">
+          <form id="formTipoQuarto">
+              <input type="hidden" id="tipoQuartoId">
+
+              <div class="form-group">
+                  <label><i class="fas fa-tag"></i> Nome do Tipo *</label>
+                  <input type="text" id="tipoNome" placeholder="Ex: Prime 1" required>
+              </div>
+
+              <div class="form-group">
+                  <label><i class="fas fa-image"></i> Foto *</label>
+                  <input type="file" id="tipoFoto" accept="image/*" required>
+              </div>
+
+              <div class="form-group">
+                  <label><i class="fas fa-dollar-sign"></i> Preço por Diária (R$) *</label>
+                  <input type="number" id="tipoPreco" step="0.01" required>
+              </div>
+
+              <div class="form-group">
+                  <label><i class="fas fa-info-circle"></i> Descrição *</label>
+                  <textarea id="tipoDescricao" rows="4"></textarea>
+              </div>
+
+              <div class="form-row">
+                  <div class="form-group half">
+                      <label><i class="fas fa-users"></i> Capacidade</label>
+                      <input type="number" id="tipoCapacidade" value="2">
+                  </div>
+
+                  <div class="form-group half">
+                      <label><i class="fas fa-bed"></i> Camas</label>
+                      <input type="text" id="tipoCamas" placeholder="Ex: 1 King">
+                  </div>
+              </div>
+          </form>
+        </div>
+        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalTipoQuarto')">Cancelar</button><button class="btn-confirmar" onclick="salvarTipoQuarto()">Salvar</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL QUARTO -->
+    <div id="modalQuarto" class="modal">
+      <div class="modal-content">
+        <div class="modal-header"><h3><i class="fas fa-door-open"></i> Cadastrar Quarto</h3><span class="modal-close" onclick="fecharModal('modalQuarto')">&times;</span></div>
+        <div class="modal-body">
+          <form id="formQuarto">
+            <input type="hidden" id="quartoId">
+            <div class="form-group"><label><i class="fas fa-hashtag"></i> Número do Quarto *</label><input type="number" id="quartoNumero" required></div>
+            <div class="form-group"><label><i class="fas fa-bed"></i> Tipo de Quarto *</label><select id="quartoTipo" required></select></div>
+            <div class="form-group"><label><i class="fas fa-tag"></i> Status</label><select id="quartoStatus"><option value="disponivel">Disponível</option><option value="ocupado">Ocupado</option><option value="reservado">Reservado</option><option value="limpeza">Em Limpeza</option></select></div>
+          </form>
+        </div>
+        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalQuarto')">Cancelar</button><button class="btn-confirmar" onclick="salvarQuarto()">Salvar</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL ÁREA DE LAZER -->
+    <div id="modalAreaLazer" class="modal">
+      <div class="modal-content">
+        <div class="modal-header"><h3 id="modalAreaTitle"><i class="fas fa-swimmer"></i> Cadastrar Área de Lazer</h3><span class="modal-close" onclick="fecharModal('modalAreaLazer')">&times;</span></div>
+        <div class="modal-body">
+          <form id="formAreaLazer">
+            <input type="hidden" id="areaId">
+            <div class="form-group"><label><i class="fas fa-tag"></i> Nome da Área *</label><input type="text" id="areaNome" required></div>
+            <div class="form-group"><input type="file" id="areaFoto" accept="image/*"></div>
+            <div class="form-group"><label><i class="fas fa-align-left"></i> Descrição *</label><textarea id="areaDescricao" rows="3"></textarea></div>
+            <div class="form-row"><div class="form-group half"><label><i class="fas fa-clock"></i> Horário</label><input type="text" id="areaHorario" placeholder="Ex: 08h às 22h"></div><div class="form-group half"><label><i class="fas fa-icon"></i> Ícone</label><input type="text" id="areaIcone" placeholder="Ex: 🏊‍♂️"></div></div>
+          </form>
+        </div>
+        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalAreaLazer')">Cancelar</button><button class="btn-confirmar" onclick="salvarAreaLazer()">Salvar</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL EDITAR PERFIL -->
+    <div id="modalEditarPerfil" class="modal">
+      <div class="modal-content modal-lg">
+        <div class="modal-header"><h3><i class="fas fa-user-edit"></i> Editar Perfil</h3><span class="modal-close" onclick="fecharModal('modalEditarPerfil')">&times;</span></div>
+        <div class="modal-body">
+          <form id="formEditarPerfil">
+            <h4 style="color:#d4af37;margin-bottom:15px;"><i class="fas fa-user"></i> Dados Pessoais</h4>
+            <div class="form-row"><div class="form-group half"><label>Nome Completo *</label><input type="text" id="perfilNome" required></div><div class="form-group half"><label>E-mail *</label><input type="email" id="perfilEmail" required></div></div>
+            <div class="form-row"><div class="form-group half"><label>Telefone *</label><input type="tel" id="perfilTelefone" required></div><div class="form-group half"><label>CPF *</label><input type="text" id="perfilDocumento" required></div></div>
+            <h4 style="color:#d4af37;margin:25px 0 15px;"><i class="fas fa-hotel"></i> Dados do Hotel</h4>
+            <div class="form-row"><div class="form-group half"><label>Nome do Hotel *</label><input type="text" id="perfilHotelNome" required></div><div class="form-group half"><label>CNPJ *</label><input type="text" id="perfilHotelCnpj" required></div></div>
+            <div class="form-group"><label>Endereço *</label><input type="text" id="perfilHotelEndereco" required></div>
+            <div class="form-row"><div class="form-group half"><label>Categoria</label><select id="perfilHotelCategoria"><option>1 Estrela</option><option>2 Estrelas</option><option>3 Estrelas</option><option>4 Estrelas</option><option>5 Estrelas</option><option>Luxo</option></select></div><div class="form-group half"><label>Site</label><input type="text" id="perfilHotelSite" placeholder="www.seuhotel.com"></div></div>
+          </form>
+        </div>
+        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalEditarPerfil')">Cancelar</button><button class="btn-confirmar" onclick="salvarPerfil()">Salvar</button></div>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR EXCLUSÃO -->
+    <div id="modalConfirmDelete" class="modal">
+      <div class="modal-content modal-small">
+        <div class="modal-header"><h3><i class="fas fa-trash-alt"></i> Confirmar Exclusão</h3><span class="modal-close" onclick="fecharModal('modalConfirmDelete')">&times;</span></div>
+        <div class="modal-body"><p>Tem certeza que deseja excluir este item?</p><p id="deleteMessage" style="color:#d4af37;font-weight:bold;"></p></div>
+        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalConfirmDelete')">Cancelar</button><button class="btn-danger" id="confirmDeleteBtn">Excluir</button></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="logo-footer"><img src="img/logogl.png" alt="Logo Time GL"></div>
+      <div class="footer-links"><a href="sobre.html">Sobre Nós</a><a href="#">Termos de Uso</a><a href="#">Política de Privacidade</a><a href="#">Trabalhe Conosco</a></div>
+      <div class="footer-contacts"><div><i class="fas fa-envelope"></i> email@email.com</div><div><i class="fas fa-phone-alt"></i> +55 11 99999-9999</div><div><i class="fab fa-instagram"></i> @PrimeHost_of</div></div>
+      <div class="footer-copyright">© Time GL - 2026 | Todos os direitos reservados</div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="js/adm.js"></script>
+</body>
+</html>

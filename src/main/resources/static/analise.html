@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prime Host - Análise</title>
+  <link rel="stylesheet" href="css/analise.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <img src="img/logoph.png" alt="Logo Prime Host">
+      <div class="logo-letras">
+        <span class="letra-p">P</span>
+        <span class="letra-h">H</span>
+      </div>
+    </div>
+    <nav class="menu">
+      <a href="home.html">Home</a>
+      <a href="check-in.html">Check-in</a>
+      <a href="check-out.html">Check-out</a>
+      <a href="adm.html">Administração</a>
+      <a href="analise.html" class="ativo">Análise</a>
+    </nav>
+    <h1><a href="sobre.html" style="color: #d4af37; text-decoration: none;">Prime Host</a></h1>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-analise">
+      <div class="hero-overlay"></div>
+      <div class="hero-content" data-aos="fade-up" data-aos-duration="1500">
+        <h2 class="hero-title">Análise de Desempenho</h2>
+        <p class="hero-subtitle">Acompanhe métricas, faturamento e indicadores do seu hotel</p>
+      </div>
+    </section>
+
+    <!-- Cards de Resumo -->
+    <section class="resumo-section">
+      <div class="container">
+        <div class="resumo-cards">
+          <div class="resumo-card" data-aos="fade-up" data-aos-delay="0">
+            <div class="resumo-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="resumo-info">
+              <h3>Faturamento Total</h3>
+              <div class="resumo-valor" id="faturamentoTotal">R$ 0</div>
+              <span class="resumo-periodo">Últimos 12 meses</span>
+            </div>
+          </div>
+          <div class="resumo-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="resumo-icon"><i class="fas fa-bed"></i></div>
+            <div class="resumo-info">
+              <h3>Taxa de Ocupação</h3>
+              <div class="resumo-valor" id="taxaOcupacao">0%</div>
+              <span class="resumo-periodo">Média anual</span>
+            </div>
+          </div>
+          <div class="resumo-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="resumo-icon"><i class="fas fa-star"></i></div>
+            <div class="resumo-info">
+              <h3>Avaliação Média</h3>
+              <div class="resumo-valor" id="avaliacaoMedia">0.0</div>
+              <span class="resumo-periodo">★★★★★</span>
+            </div>
+          </div>
+          <div class="resumo-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="resumo-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="resumo-info">
+              <h3>Total de Hóspedes</h3>
+              <div class="resumo-valor" id="totalHospedes">0</div>
+              <span class="resumo-periodo">Este ano</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtro de Ano -->
+    <section class="filtro-section">
+      <div class="container">
+        <div class="filtro-container">
+          <label><i class="fas fa-calendar-alt"></i> Selecione o Ano:</label>
+          <select id="anoSelect" class="filtro-ano">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+          </select>
+          <button class="btn-filtrar" onclick="filtrarAno()"><i class="fas fa-search"></i> Filtrar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="graficos-section">
+      <div class="container">
+        <div class="graficos-grid">
+          <!-- Gráfico de Faturamento Mensal -->
+          <div class="grafico-card" data-aos="fade-up" data-aos-delay="0">
+            <div class="grafico-header">
+              <h3><i class="fas fa-dollar-sign"></i> Faturamento Mensal</h3>
+              <p class="grafico-sub">Valor arrecadado por mês (R$)</p>
+            </div>
+            <div class="grafico-body">
+              <canvas id="graficoFaturamento" width="400" height="300"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico de Quartos Mais Requisitados -->
+          <div class="grafico-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="grafico-header">
+              <h3><i class="fas fa-medal"></i> Quartos Mais Requisitados</h3>
+              <p class="grafico-sub">Top 5 tipos de quarto mais reservados</p>
+            </div>
+            <div class="grafico-body">
+              <canvas id="graficoQuartos" width="400" height="300"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico de Avaliações -->
+          <div class="grafico-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="grafico-header">
+              <h3><i class="fas fa-star"></i> Distribuição das Avaliações</h3>
+              <p class="grafico-sub">Média: <span id="mediaEstrelas">0.0</span> ★</p>
+            </div>
+            <div class="grafico-body">
+              <canvas id="graficoAvaliacoes" width="400" height="300"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico de Ocupação Mensal -->
+          <div class="grafico-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="grafico-header">
+              <h3><i class="fas fa-chart-bar"></i> Taxa de Ocupação Mensal</h3>
+              <p class="grafico-sub">Percentual de ocupação por mês</p>
+            </div>
+            <div class="grafico-body">
+              <canvas id="graficoOcupacao" width="400" height="300"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabela de Faturamento Detalhado -->
+    <section class="tabela-faturamento-section">
+      <div class="container">
+        <div class="tabela-card" data-aos="fade-up">
+          <div class="tabela-header">
+            <h3><i class="fas fa-table"></i> Detalhamento de Faturamento</h3>
+            <button class="btn-exportar" onclick="exportarCSV()"><i class="fas fa-download"></i> Exportar CSV</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="tabela-faturamento">
+              <thead>
+                <tr>
+                  <th>Mês</th>
+                  <th>Diárias Vendidas</th>
+                  <th>Faturamento (R$)</th>
+                  <th>Taxa de Ocupação</th>
+                  <th>Avaliação Média</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaFaturamentoBody">
+                <!-- Dados via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção de Avaliações Recentes -->
+    <section class="avaliacoes-section">
+      <div class="container">
+        <div class="avaliacoes-header">
+          <h3><i class="fas fa-comments"></i> Avaliações Recentes dos Hóspedes</h3>
+          <button class="btn-add-avaliacao" onclick="abrirModalAvaliacao()"><i class="fas fa-plus"></i> Adicionar Avaliação</button>
+        </div>
+        <div class="avaliacoes-grid" id="avaliacoesGrid">
+          <!-- Avaliações via JS -->
+        </div>
+      </div>
+    </section>
+
+	<!-- Modal Adicionar Avaliação -->
+	<div id="modalAvaliacao" class="modal">
+	    <div class="modal-content">
+	        <div class="modal-header">
+	            <h3><i class="fas fa-star"></i> Avaliar Estadia</h3>
+	            <span class="modal-close" onclick="fecharModal('modalAvaliacao')">&times;</span>
+	        </div>
+	        <div class="modal-body">
+	            <form id="formAvaliacao">
+	                
+	                <div class="form-group">
+	                    <label><i class="fas fa-hotel"></i> Selecione a Estadia *</label>
+	                    <select id="reservaSelect" required>
+	                        <option value="">Selecione uma estadia finalizada</option>
+	                    </select>
+	                    <small>Estadias que já foram finalizadas e ainda não avaliadas</small>
+	                </div>
+	                
+	                <div class="form-group" id="infoEstadia" style="display:none;">
+	                    <div style="background:#f5f5f5; padding:15px; border-radius:8px;">
+	                        <p><strong>Hóspede:</strong> <span id="infoHospede"></span></p>
+	                        <p><strong>Período:</strong> <span id="infoPeriodo"></span></p>
+	                        <p><strong>Quarto:</strong> <span id="infoQuarto"></span></p>
+	                    </div>
+	                </div>
+	                
+	                <div class="form-group">
+	                    <label><i class="fas fa-star"></i> Avaliação (1 a 5 estrelas) *</label>
+	                    <div class="star-rating">
+	                        <span class="star" data-value="1">☆</span>
+	                        <span class="star" data-value="2">☆</span>
+	                        <span class="star" data-value="3">☆</span>
+	                        <span class="star" data-value="4">☆</span>
+	                        <span class="star" data-value="5">☆</span>
+	                    </div>
+	                    <input type="hidden" id="avaliacaoNota" value="0">
+	                </div>
+	                
+	                <div class="form-group">
+	                    <label><i class="fas fa-comment"></i> Comentário</label>
+	                    <textarea id="avaliacaoComentario" rows="3" placeholder="Descreva sua experiência..."></textarea>
+	                </div>
+	                
+	            </form>
+	        </div>
+	        <div class="modal-footer">
+	            <button class="btn-cancelar" onclick="fecharModal('modalAvaliacao')">Cancelar</button>
+	            <button class="btn-confirmar" onclick="salvarAvaliacao()">Salvar Avaliação</button>
+	        </div>
+	    </div>
+	</div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="logo-footer">
+        <img src="img/logogl.png" alt="Logo Time GL">
+      </div>
+      <div class="footer-links">
+        <a href="sobre.html">Sobre Nós</a>
+        <a href="#">Termos de Uso</a>
+        <a href="#">Política de Privacidade</a>
+        <a href="#">Trabalhe Conosco</a>
+      </div>
+      <div class="footer-contacts">
+        <div><i class="fas fa-envelope"></i> email@email.com</div>
+        <div><i class="fas fa-phone-alt"></i> +55 11 99999-9999</div>
+        <div><i class="fab fa-instagram"></i> @PrimeHost_of</div>
+      </div>
+      <div class="footer-copyright">
+        © Time GL - 2026 | Todos os direitos reservados
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="js/analise.js"></script>
+</body>
+</html>

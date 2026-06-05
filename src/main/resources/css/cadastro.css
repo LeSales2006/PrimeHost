@@ -1,0 +1,180 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Georgia', serif;
+}
+
+body {
+  background-color: #e7e0cf;
+  color: #000;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+header {
+  background-color: #000;
+  color: #d4af37;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+}
+
+.logo img {
+  height: 40px;
+}
+
+header h1 {
+  font-size: 20px;
+}
+
+/* MAIN */
+main {
+  text-align: center;
+  padding: 40px 20px;
+  flex: 1;
+}
+
+main h2 {
+  font-size: 32px;
+  margin-bottom: 10px;
+  color: #000;
+}
+
+main p {
+  margin-bottom: 30px;
+  color: #333;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+input {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 15px;
+  margin: 8px;
+  background-color: #1f1f1f;
+  border: none;
+  color: white;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+input::placeholder {
+  color: #aaa;
+  font-family: 'Georgia', serif;
+}
+
+input:focus {
+  outline: none;
+  box-shadow: 0 0 5px #d4af37;
+}
+
+/* BOTÃO CADASTRAR - VERSÃO LINK */
+.btn-cadastrar {
+  width: 100%;
+  max-width: 400px;
+  padding: 14px 20px;
+  margin-top: 20px;
+  background-color: #d4af37;
+  color: #000;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.btn-cadastrar:hover {
+  background-color: #b8942e;
+  color: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+}
+
+.btn-cadastrar:active {
+  transform: translateY(0);
+}
+
+.login-link {
+  margin-top: 20px;
+}
+
+.login-link a {
+  color: #d4af37;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+/* FOOTER */
+footer {
+  background-color: #000;
+  color: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 15px;
+  margin-top: 50px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.logo-footer img {
+  height: 35px;
+}
+
+footer div {
+  font-size: 14px;
+}
+
+.titulo-animado {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: aparecer 1.2s ease-out forwards;
+}
+
+@keyframes aparecer {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  footer {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+
+  main h2 {
+    font-size: 24px;
+  }
+
+  input, .btn-cadastrar {
+    width: 90%;
+  }
+}

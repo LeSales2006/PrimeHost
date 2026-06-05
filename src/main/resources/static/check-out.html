@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prime Host - Check-out</title>
+  <link rel="stylesheet" href="css/check-out.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <img src="img/logoph.png" alt="Logo Prime Host">
+      <div class="logo-letras">
+        <span class="letra-p">P</span>
+        <span class="letra-h">H</span>
+      </div>
+    </div>
+    <nav class="menu">
+      <a href="home.html">Home</a>
+      <a href="check-in.html">Check-in</a>
+      <a href="check-out.html" class="ativo">Check-out</a>
+      <a href="adm.html">Administração</a>
+      <a href="analise.html">Análise</a>
+    </nav>
+    <h1><a href="sobre.html" style="color: #d4af37; text-decoration: none;">Prime Host</a></h1>
+  </header>
+
+  <main>
+    <!-- Hero Section Check-out -->
+    <section class="hero-checkout">
+      <div class="hero-overlay"></div>
+      <div class="hero-content" data-aos="fade-up" data-aos-duration="1500">
+        <h2 class="hero-title">Check-out Digital</h2>
+        <p class="hero-subtitle">Finalize estadias e libere quartos rapidamente</p>
+      </div>
+    </section>
+
+    <!-- Barra de Pesquisa -->
+    <section class="search-section">
+      <div class="container">
+        <div class="search-box" data-aos="fade-down">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Pesquise por Nome, CPF, Telefone ou Nº Quarto">
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtros -->
+    <section class="filtros-section">
+      <div class="container">
+        <div class="filtros-header">
+          <h3><i class="fas fa-filter"></i> Filtrar por:</h3>
+          <div class="filtros-tipo" id="filtrosTipo">
+            <!-- Botões gerados via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabela de Ocupados -->
+    <section class="tabela-section">
+      <div class="container">
+        <div class="tabela-container" data-aos="fade-up">
+          <div class="tabela-header">
+            <h3><i class="fas fa-bed"></i> Quartos Ocupados</h3>
+            <span class="total-ocupados" id="totalOcupados">0 ocupados</span>
+          </div>
+          <div class="table-wrapper">
+            <table id="ocupadosTable">
+              <thead>
+                <tr>
+                  <th>Nº Quarto</th>
+                  <th>Tipo</th>
+                  <th>Nome Locatário</th>
+                  <th>CPF</th>
+                  <th>Telefone</th>
+                  <th>Data Check-in</th>
+                  <th>Data Check-out</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaBody">
+                <!-- Dados inseridos via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal de Confirmação de Check-out -->
+    <div id="modalCheckout" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-sign-out-alt"></i> Confirmar Check-out</h3>
+          <span class="modal-close">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Conteúdo dinâmico -->
+        </div>
+        <div class="modal-footer">
+          <button id="btnConfirmarCheckout" class="btn-confirmar-checkout">✅ Confirmar Check-out</button>
+          <button id="btnFecharModal" class="btn-fechar">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Detalhes do Hóspede -->
+    <div id="modalDetalhes" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-user-circle"></i> Detalhes do Hóspede</h3>
+          <span class="modal-close-detalhes">&times;</span>
+        </div>
+        <div class="modal-body" id="modalDetalhesBody">
+          <!-- Conteúdo dinâmico -->
+        </div>
+        <div class="modal-footer">
+          <button id="btnFecharDetalhes" class="btn-fechar">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="logo-footer">
+        <img src="img/logogl.png" alt="Logo Time GL">
+      </div>
+      <div class="footer-links">
+        <a href="sobre.html">Sobre Nós</a>
+        <a href="#">Termos de Uso</a>
+        <a href="#">Política de Privacidade</a>
+        <a href="#">Trabalhe Conosco</a>
+      </div>
+      <div class="footer-contacts">
+        <div><i class="fas fa-envelope"></i> email@email.com</div>
+        <div><i class="fas fa-phone-alt"></i> +55 11 99999-9999</div>
+        <div><i class="fab fa-instagram"></i> @PrimeHost_of</div>
+      </div>
+      <div class="footer-copyright">
+        © Time GL - 2026 | Todos os direitos reservados
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="js/check-out.js"></script>
+</body>
+</html>
