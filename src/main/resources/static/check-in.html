@@ -51,17 +51,19 @@
             </div>
         </section>
 
-        <!-- Tabs de Navegação -->
-        <section class="tabs-section">
-            <div class="container">
-                <div class="tabs">
-                    <button class="tab-btn active" data-tab="quartos">📋 Quartos Disponíveis</button>
-                    <button class="tab-btn" data-tab="reservados">🟡 Reservados</button>
-                    <button class="tab-btn" data-tab="ocupados">🔴 Ocupados</button>
-                    <button class="tab-btn" data-tab="limpeza">🔵 Em Limpeza</button>
-                </div>
-            </div>
-        </section>
+		<!-- Tabs de Navegação -->
+		<section class="tabs-section">
+		    <div class="container">
+		        <div class="tabs">
+		            <button class="tab-btn" data-tab="todos">📋 Todos os Quartos</button>
+		            <button class="tab-btn active" data-tab="quartos">📋 Quartos Disponíveis</button>
+		            <button class="tab-btn" data-tab="reservados">🟡 Reservados</button>
+		            <button class="tab-btn" data-tab="ocupados">🔴 Ocupados</button>
+		            <button class="tab-btn" data-tab="limpeza">🔵 Em Limpeza</button>
+                    <button class="tab-btn" data-tab="todas-reservas">📋 Todas as Reservas</button>
+		        </div>
+		    </div>
+		</section>
 
         <!-- Tabela de Reservas / Quartos -->
         <section class="tabela-section">
@@ -136,5 +138,43 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="js/check-in.js"></script>
 </body>
+
+<style>
+    /* Ajuste do modal para não cortar conteúdo */
+    .modal {
+        overflow-y: auto;
+    }
+    
+    .modal-content {
+        max-height: 90vh;
+        overflow-y: auto;
+        margin: 20px;
+    }
+    
+    .modal-content::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .modal-content::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .modal-content::-webkit-scrollbar-thumb {
+        background: #d4af37;
+        border-radius: 10px;
+    }
+    
+    .modal-body {
+        max-height: calc(90vh - 130px);
+        overflow-y: auto;
+    }
+    
+    @media (max-width: 768px) {
+        .modal-body {
+            max-height: calc(95vh - 120px);
+        }
+    }
+</style>
 
 </html>

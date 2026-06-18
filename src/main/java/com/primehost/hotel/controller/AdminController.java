@@ -15,12 +15,17 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.primehost.hotel.dto.UsuarioRequestDTO;
 import com.primehost.hotel.model.AreaLazer;
+import com.primehost.hotel.model.Hospede;
 import com.primehost.hotel.model.Quarto;
 import com.primehost.hotel.model.QuartoTipo;
+import com.primehost.hotel.model.Usuario;
 import com.primehost.hotel.service.AreaLazerService;
+import com.primehost.hotel.service.HospedeService;
 import com.primehost.hotel.service.QuartoService;
 import com.primehost.hotel.service.QuartoTipoService;
+import com.primehost.hotel.service.UsuarioService;
 
 import jakarta.validation.Valid;
 
@@ -28,17 +33,20 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/admin")
 public class AdminController {
 
-    private final QuartoService quartoService;
-    private final QuartoTipoService quartoTipoService;
-    private final AreaLazerService areaLazerService;
+	private final QuartoService quartoService;
+	private final QuartoTipoService quartoTipoService;
+	private final AreaLazerService areaLazerService;
+	private final UsuarioService usuarioService;
 
-    public AdminController(QuartoService quartoService, 
-                           QuartoTipoService quartoTipoService,
-                           AreaLazerService areaLazerService) {
-        this.quartoService = quartoService;
-        this.quartoTipoService = quartoTipoService;
-        this.areaLazerService = areaLazerService;
-    }
+	public AdminController(QuartoService quartoService, 
+	                       QuartoTipoService quartoTipoService,
+	                       AreaLazerService areaLazerService,
+	                       UsuarioService usuarioService) {
+	    this.quartoService = quartoService;
+	    this.quartoTipoService = quartoTipoService;
+	    this.areaLazerService = areaLazerService;
+	    this.usuarioService = usuarioService;
+	}
 
     // ========== CRUD TIPOS DE QUARTO ==========
 
@@ -114,7 +122,15 @@ public class AdminController {
         Quarto quarto = quartoService.atualizarStatus(id, status);
         return ResponseEntity.ok(quarto);
     }
-
+    
+    // ========== CRUD USUÁRIOS ==========
+    
+    @PostMapping("/usuarios")
+    public ResponseEntity<Usuario> cadastrarUsuario(@Valid @RequestBody UsuarioRequestDTO request) {
+        Usuario novoUsuario = usuarioService.cadastrarFuncionario(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(novoUsuario);
+    }
+    
     // ========== CRUD ÁREAS DE LAZER ==========
 
     @GetMapping("/areas")

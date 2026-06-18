@@ -1,412 +1,341 @@
+// check-in.js - Versão com API
+
+const API_BASE = "http://localhost:8080/api";
+
+let quartos = [];
+let quartosOriginal = [];
+let reservasAtivas = [];
+let quartoSelecionado = null;
+let filtroStatusAtivo = "todos";
+let termoBusca = "";
+
 // Inicializar AOS
-AOS.init({
-  duration: 1000,
-  once: true,
-  offset: 100
+AOS.init({ duration: 1000, once: true, offset: 100 });
+
+// Header scroll
+window.addEventListener("scroll", () => {
+    const header = document.querySelector("header");
+    if (window.scrollY > 50) header.classList.add("scrolled");
+    else header.classList.remove("scrolled");
 });
 
-// Header scroll effect
-window.addEventListener('scroll', function() {
-  const header = document.querySelector('header');
-  if (window.scrollY > 50) {
-    header.classList.add('scrolled');
-  } else {
-    header.classList.remove('scrolled');
-  }
+// Inicializar
+document.addEventListener("DOMContentLoaded", () => {
+    carregarTodosQuartos();
+    carregarReservasAtivas();
+    initTabs();
+    initSearch();
 });
 
-// Dados dos quartos (simulando banco de dados)
-let quartosData = [
-  { numero: 101, tipo: "Prime 1", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 102, tipo: "Prime 1", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 103, tipo: "Prime 1", locatario: "Letícia Sales da Silva", cpf: "555.555.555-55", telefone: "(11) 98888-8888", email: "leticia@email.com", dataCheckin: "26/04/2026", dataCheckout: "28/04/2026", status: "ocupado", statusLabel: "Ocupado", statusClass: "status-ocupado" },
-  { numero: 104, tipo: "Comum 1", locatario: "João Silva", cpf: "111.111.111-11", telefone: "(11) 97777-7777", email: "joao@email.com", dataCheckin: "26/04/2026", dataCheckout: "27/04/2026", status: "ocupado", statusLabel: "Ocupado", statusClass: "status-ocupado" },
-  { numero: 105, tipo: "Comum 2", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 106, tipo: "Comum 3", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 201, tipo: "Prime 2", locatario: "Jadir Mendoça", cpf: "222.222.222-22", telefone: "(11) 96666-6666", email: "jadir@email.com", dataCheckin: "28/04/2026", dataCheckout: "30/04/2026", status: "reservado", statusLabel: "Reservado", statusClass: "status-reservado" },
-  { numero: 202, tipo: "Prime 2", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "limpeza", statusLabel: "Em Limpeza", statusClass: "status-limpeza" },
-  { numero: 203, tipo: "Prime 3", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 204, tipo: "Comum 4", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 205, tipo: "Comum 5", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "disponivel", statusLabel: "Disponível", statusClass: "status-disponivel" },
-  { numero: 206, tipo: "Comum 6", locatario: "", cpf: "", telefone: "", email: "", dataCheckin: "", dataCheckout: "", status: "limpeza", statusLabel: "Em Limpeza", statusClass: "status-limpeza" }
-];
-
-let reservasAtuais = [...quartosData];
-let filtroStatus = "todos";
-let filtroTipo = "todos";
-let searchTerm = "";
-
-// Obter tipos únicos de quartos
-function getTiposUnicos() {
-  const tipos = [...new Set(quartosData.map(q => q.tipo))];
-  return tipos.sort();
+// Carregar todos os quartos
+async function carregarTodosQuartos() {
+    try {
+        const response = await fetch(`${API_BASE}/quartos`);
+        if (!response.ok) throw new Error("Erro ao buscar quartos");
+        
+        quartosOriginal = await response.json();
+        aplicarFiltros();
+    } catch (erro) {
+        console.error(erro);
+        alert("Erro ao carregar quartos.");
+    }
 }
 
-// Renderizar filtros de tipo
-function renderFiltrosTipo() {
-  const tiposContainer = document.getElementById("filtrosTipo");
-  if (!tiposContainer) return;
+// Carregar reservas ativas (para ocupados)
+async function carregarReservasAtivas() {
+    try {
+        const response = await fetch(`${API_BASE}/ocupados`);
+        if (!response.ok) throw new Error("Erro ao buscar reservas ativas");
+        
+        reservasAtivas = await response.json();
+        aplicarFiltros();
+    } catch (erro) {
+        console.error(erro);
+    }
+}
 
-  const tipos = getTiposUnicos();
-  tiposContainer.innerHTML = `
-    <button class="tipo-btn active" data-tipo="todos">Todos os Tipos</button>
-    ${tipos.map(tipo => `<button class="tipo-btn" data-tipo="${tipo}">${tipo}</button>`).join('')}
-  `;
+// Aplicar filtros
+function aplicarFiltros() {
+    let filtrados = [...quartosOriginal];
+    
+    if (filtroStatusAtivo !== "todos") {
+        filtrados = filtrados.filter(q => q.status === filtroStatusAtivo);
+    }
+    
+    if (termoBusca) {
+        filtrados = filtrados.filter(q => q.numero.toString().includes(termoBusca));
+    }
+    
+    quartos = filtrados;
+    renderTabela();
+}
 
-  document.querySelectorAll(".tipo-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tipo-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      filtroTipo = btn.dataset.tipo;
-      renderTabela();
+// Inicializar abas
+function initTabs() {
+    const tabs = document.querySelectorAll(".tab-btn");
+    
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+            tabs.forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+            
+            const tabId = tab.dataset.tab;
+            switch(tabId) {
+                case "todos":
+                    filtroStatusAtivo = "todos";
+                    break;
+                case "quartos":
+                    filtroStatusAtivo = "disponivel";
+                    break;
+                case "reservados":
+                    filtroStatusAtivo = "reservado";
+                    break;
+                case "ocupados":
+                    filtroStatusAtivo = "ocupado";
+                    break;
+                case "limpeza":
+                    filtroStatusAtivo = "limpeza";
+                    break;
+                default:
+                    filtroStatusAtivo = "todos";
+            }
+            
+            aplicarFiltros();
+        });
     });
-  });
+}
+
+// Inicializar busca
+function initSearch() {
+    const searchInput = document.getElementById("searchInput");
+    if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+            termoBusca = e.target.value.toLowerCase();
+            aplicarFiltros();
+        });
+    }
 }
 
 // Renderizar tabela
 function renderTabela() {
-  const tbody = document.getElementById("tabelaBody");
-  if (!tbody) return;
-
-  let filtered = [...reservasAtuais];
-
-  if (filtroStatus !== "todos") {
-    filtered = filtered.filter(q => q.status === filtroStatus);
-  }
-
-  if (filtroTipo !== "todos") {
-    filtered = filtered.filter(q => q.tipo === filtroTipo);
-  }
-
-  if (searchTerm) {
-    const term = searchTerm.toLowerCase();
-    filtered = filtered.filter(q => 
-      q.numero.toString().includes(term) ||
-      q.tipo.toLowerCase().includes(term) ||
-      q.locatario.toLowerCase().includes(term) ||
-      q.cpf.includes(term) ||
-      q.telefone.includes(term)
-    );
-  }
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center;">Nenhum resultado encontrado</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = filtered.map(quarto => `
-    <tr>
-      <td>${quarto.numero}</td>
-      <td>${quarto.tipo}</td>
-      <td>${quarto.locatario || "-"}</td>
-      <td>${quarto.cpf || "-"}</td>
-      <td>${quarto.telefone || "-"}</td>
-      <td>${quarto.dataCheckin || "-"}</td>
-      <td>${quarto.dataCheckout || "-"}</td>
-      <td><span class="status-badge ${quarto.statusClass}">${quarto.statusLabel}</span></td>
-      <td>
-        <button class="btn-acao" onclick="verDetalhes(${quarto.numero})">
-          <i class="fas fa-eye"></i> Ver detalhes
-        </button>
-       </td>
-     `
-  ).join("");
+    const tbody = document.getElementById("tabelaBody");
+    if (!tbody) return;
+    
+    tbody.innerHTML = "";
+    
+    if (quartos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">Nenhum quarto encontrado.</td></tr>`;
+        return;
+    }
+    
+    const statusMap = {
+        disponivel: { label: "Disponível", class: "status-disponivel" },
+        ocupado: { label: "Ocupado", class: "status-ocupado" },
+        reservado: { label: "Reservado", class: "status-reservado" },
+        limpeza: { label: "Em Limpeza", class: "status-limpeza" }
+    };
+    
+    quartos.forEach(quarto => {
+        const statusInfo = statusMap[quarto.status] || { label: quarto.status, class: "status-disponivel" };
+        
+        // Buscar dados da reserva se o quarto estiver ocupado
+        const isOcupado = quarto.status === "ocupado";
+        const reserva = reservasAtivas.find(r => r.quarto?.id === quarto.id);
+        const hospede = reserva?.hospede;
+        
+        let botoes = "";
+        if (quarto.status === "disponivel") {
+            botoes = `<button class="btn-acao" onclick="abrirModal(${quarto.id})">Check-in</button>`;
+        } else if (quarto.status === "limpeza") {
+            botoes = `<button class="btn-acao btn-outline" onclick="marcarComoDisponivel(${quarto.id})">
+                        <i class="fas fa-broom"></i> Marcar Disponível
+                      </button>`;
+        } else if (quarto.status === "ocupado") {
+            botoes = `<button class="btn-acao" disabled style="opacity:0.5; cursor:not-allowed;">
+                        Check-in não disponível
+                      </button>`;
+        } else {
+            botoes = `<button class="btn-acao" disabled style="opacity:0.5; cursor:not-allowed;">Indisponível</button>`;
+        }
+        
+        tbody.innerHTML += `
+            <tr>
+                <td>${quarto.numero}</td>
+                <td>${quarto.tipo?.nome || "-"}</td>
+                <td>${isOcupado ? (hospede?.nome || "-") : "-"}</td>
+                <td>${isOcupado ? (hospede?.cpf || "-") : "-"}</td>
+                <td>${isOcupado ? (hospede?.telefone || "-") : "-"}</td>
+                <td>${isOcupado ? formatarData(reserva?.dataCheckin) : "-"}</td>
+                <td>${isOcupado ? formatarData(reserva?.dataCheckout) : "-"}</td>
+                <td><span class="status-badge ${statusInfo.class}">${statusInfo.label}</span></td>
+                <td>${botoes}</td>
+            </tr>
+        `;
+    });
 }
 
-// Função para salvar cadastro do locatário
-function salvarCadastroLocatario(numero) {
-  const quarto = reservasAtuais.find(q => q.numero === numero);
-  if (!quarto) return;
-
-  const nome = document.getElementById("modalNome")?.value;
-  const cpf = document.getElementById("modalCpf")?.value;
-  const telefone = document.getElementById("modalTelefone")?.value;
-  const email = document.getElementById("modalEmail")?.value;
-  const dataCheckin = document.getElementById("modalDataCheckin")?.value;
-  const dataCheckout = document.getElementById("modalDataCheckout")?.value;
-
-  if (!nome || !cpf || !telefone || !email || !dataCheckin || !dataCheckout) {
-    alert("❌ Por favor, preencha todos os campos!");
-    return;
-  }
-
-  const cpfLimpo = cpf.replace(/\D/g, '');
-  if (cpfLimpo.length !== 11) {
-    alert("❌ CPF inválido! Digite 11 números.");
-    return;
-  }
-
-  // Validar datas
-  const checkinDate = new Date(dataCheckin);
-  const checkoutDate = new Date(dataCheckout);
-  if (checkoutDate <= checkinDate) {
-    alert("❌ A data de check-out deve ser posterior à data de check-in!");
-    return;
-  }
-
-  // Formatar datas para exibição
-  const formatarData = (data) => {
-    const [ano, mes, dia] = data.split('-');
-    return `${dia}/${mes}/${ano}`;
-  };
-
-  quarto.locatario = nome;
-  quarto.cpf = cpf;
-  quarto.telefone = telefone;
-  quarto.email = email;
-  quarto.dataCheckin = formatarData(dataCheckin);
-  quarto.dataCheckout = formatarData(dataCheckout);
-  quarto.status = "ocupado";
-  quarto.statusLabel = "Ocupado";
-  quarto.statusClass = "status-ocupado";
-
-  renderTabela();
-  document.getElementById("modalDetalhes").style.display = "none";
-  alert(`✅ Check-in realizado com sucesso para ${nome}!\n📅 Check-in: ${quarto.dataCheckin}\n📅 Check-out: ${quarto.dataCheckout}`);
+// Marcar quarto como disponível
+async function marcarComoDisponivel(quartoId) {
+    if (!confirm("Confirmar que a limpeza foi concluída? O quarto voltará a ficar disponível para novos check-ins.")) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/admin/quartos/${quartoId}/status?status=disponivel`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" }
+        });
+        
+        if (!response.ok) {
+            const erro = await response.text();
+            throw new Error(erro);
+        }
+        
+        alert("Quarto marcado como disponível com sucesso!");
+        await carregarTodosQuartos();
+        await carregarReservasAtivas();
+        
+    } catch (erro) {
+        console.error(erro);
+        alert("Erro ao marcar quarto como disponível: " + erro.message);
+    }
 }
 
-// Ver detalhes do quarto
-function verDetalhes(numero) {
-  const quarto = reservasAtuais.find(q => q.numero === numero);
-  if (!quarto) return;
-
-  const modal = document.getElementById("modalDetalhes");
-  const modalBody = document.getElementById("modalBody");
-
-  // Quarto disponível - Formulário completo
-  if (quarto.status === "disponivel") {
+// Abrir modal de check-in
+function abrirModal(id) {
+    quartoSelecionado = quartos.find(q => q.id === id);
+    if (!quartoSelecionado) return;
+    
+    const modal = document.getElementById("modalDetalhes");
+    const modalBody = document.getElementById("modalBody");
+    
     modalBody.innerHTML = `
-      <div class="form-cadastro-locatario">
-        <h4 style="color: #d4af37; margin-bottom: 20px;"><i class="fas fa-user-plus"></i> Cadastrar Locatário</h4>
-        
-        <div class="form-group">
-          <label><i class="fas fa-user"></i> Nome Completo *</label>
-          <input type="text" id="modalNome" placeholder="Digite o nome completo" required>
+        <div class="form-cadastro-locatario">
+            <h4>Check-in Quarto ${quartoSelecionado.numero}</h4>
+            
+            <div class="form-group">
+                <label>Nome *</label>
+                <input type="text" id="nomeHospede" required>
+            </div>
+            
+            <div class="form-group">
+                <label>CPF *</label>
+                <input type="text" id="cpf" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Telefone *</label>
+                <input type="text" id="telefone" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email">
+            </div>
+            
+            <div class="form-group">
+                <label>Data Check-in *</label>
+                <input type="date" id="dataCheckin" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Data Check-out *</label>
+                <input type="date" id="dataCheckout" required>
+            </div>
         </div>
-        
-        <div class="form-group">
-          <label><i class="fas fa-id-card"></i> CPF *</label>
-          <input type="text" id="modalCpf" placeholder="000.000.000-00" maxlength="14" required>
-        </div>
-        
-        <div class="form-group">
-          <label><i class="fas fa-phone"></i> Telefone *</label>
-          <input type="tel" id="modalTelefone" placeholder="(00) 00000-0000" maxlength="15" required>
-        </div>
-        
-        <div class="form-group">
-          <label><i class="fas fa-envelope"></i> E-mail *</label>
-          <input type="email" id="modalEmail" placeholder="exemplo@email.com" required>
-        </div>
-        
-        <div class="form-row">
-          <div class="form-group half">
-            <label><i class="fas fa-calendar-check"></i> Data Check-in *</label>
-            <input type="date" id="modalDataCheckin" required>
-          </div>
-          <div class="form-group half">
-            <label><i class="fas fa-calendar-times"></i> Data Check-out *</label>
-            <input type="date" id="modalDataCheckout" required>
-          </div>
-        </div>
-        
-        <div class="info-quarto" style="margin-top: 20px; padding: 15px; background: #f5f5f5; border-radius: 10px;">
-          <p><strong><i class="fas fa-door-open"></i> Quarto:</strong> ${quarto.numero}</p>
-          <p><strong><i class="fas fa-bed"></i> Tipo:</strong> ${quarto.tipo}</p>
-          <p><strong><i class="fas fa-tag"></i> Status:</strong> <span style="color: #4fc58a;">Disponível para check-in</span></p>
-        </div>
-      </div>
     `;
-
-    // Máscaras
-    document.getElementById("modalCpf")?.addEventListener("input", function(e) {
-      let value = e.target.value.replace(/\D/g, '');
-      if (value.length <= 11) {
-        value = value.replace(/^(\d{3})(\d)/, "$1.$2");
-        value = value.replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3");
-        value = value.replace(/\.(\d{3})(\d)/, ".$1-$2");
-        e.target.value = value;
-      }
+    
+    const hoje = new Date().toISOString().split("T")[0];
+    const dataCheckin = document.getElementById("dataCheckin");
+    const dataCheckout = document.getElementById("dataCheckout");
+    
+    dataCheckin.min = hoje;
+    dataCheckin.addEventListener("change", function() {
+        dataCheckout.min = this.value;
     });
-
-    document.getElementById("modalTelefone")?.addEventListener("input", function(e) {
-      let value = e.target.value.replace(/\D/g, '');
-      if (value.length <= 11) {
-        if (value.length === 11) {
-          value = value.replace(/^(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
-        } else if (value.length === 10) {
-          value = value.replace(/^(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
-        } else if (value.length >= 7) {
-          value = value.replace(/^(\d{2})(\d{4,5})/, "($1) $2");
-        }
-        e.target.value = value;
-      }
-    });
-
-    // Data mínima para check-in (hoje)
-    const hoje = new Date().toISOString().split('T')[0];
-    const checkinInput = document.getElementById("modalDataCheckin");
-    const checkoutInput = document.getElementById("modalDataCheckout");
     
-    if (checkinInput) {
-      checkinInput.min = hoje;
-      checkinInput.addEventListener("change", function() {
-        if (checkoutInput) {
-          checkoutInput.min = this.value;
-          if (checkoutInput.value && checkoutInput.value <= this.value) {
-            checkoutInput.value = "";
-          }
-        }
-      });
+    modal.style.display = "flex";
+    
+    const btn = document.getElementById("btnConfirmarCheckin");
+    btn.style.display = "block";
+    btn.onclick = realizarCheckin;
+}
+
+// Realizar check-in
+async function realizarCheckin() {
+    if (!quartoSelecionado) return;
+    
+    const dataCheckin = document.getElementById("dataCheckin").value;
+    const dataCheckout = document.getElementById("dataCheckout").value;
+    
+    if (!dataCheckin || !dataCheckout) {
+        alert("Preencha as datas de check-in e check-out!");
+        return;
     }
     
-    if (checkoutInput) {
-      checkoutInput.min = hoje;
+    if (dataCheckout <= dataCheckin) {
+        alert("A data de check-out deve ser posterior à data de check-in!");
+        return;
     }
-
-    const btnConfirmar = document.getElementById("btnConfirmarCheckin");
-    if (btnConfirmar) {
-      btnConfirmar.style.display = "block";
-      btnConfirmar.textContent = "✅ Confirmar Check-in";
-      btnConfirmar.onclick = () => salvarCadastroLocatario(quarto.numero);
-    }
-
-  } 
-  // Quarto reservado
-  else if (quarto.status === "reservado") {
-    modalBody.innerHTML = `
-      <div class="info-reserva">
-        <h4 style="color: #d4af37; margin-bottom: 20px;"><i class="fas fa-hourglass-half"></i> Reserva Pendente</h4>
-        
-        <div class="info-quarto">
-          <p><i class="fas fa-door-open"></i> <strong>Nº Quarto:</strong> ${quarto.numero}</p>
-          <p><i class="fas fa-bed"></i> <strong>Tipo:</strong> ${quarto.tipo}</p>
-          <p><i class="fas fa-user"></i> <strong>Locatário:</strong> ${quarto.locatario}</p>
-          <p><i class="fas fa-id-card"></i> <strong>CPF:</strong> ${quarto.cpf}</p>
-          <p><i class="fas fa-phone"></i> <strong>Telefone:</strong> ${quarto.telefone}</p>
-          <p><i class="fas fa-envelope"></i> <strong>E-mail:</strong> ${quarto.email}</p>
-          <p><i class="fas fa-calendar-check"></i> <strong>Data Check-in:</strong> ${quarto.dataCheckin}</p>
-          <p><i class="fas fa-calendar-times"></i> <strong>Data Check-out:</strong> ${quarto.dataCheckout}</p>
-        </div>
-        
-        <div class="status-info" style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 10px;">
-          <p style="color: #856404;"><i class="fas fa-clock"></i> Status: Reservado - Aguardando check-in</p>
-        </div>
-      </div>
-    `;
     
-    const btnConfirmar = document.getElementById("btnConfirmarCheckin");
-    if (btnConfirmar) {
-      btnConfirmar.style.display = "block";
-      btnConfirmar.textContent = "🏨 Confirmar Check-in";
-      btnConfirmar.onclick = () => {
-        if (confirm(`Confirmar check-in para ${quarto.locatario} no Quarto ${quarto.numero}?`)) {
-          quarto.status = "ocupado";
-          quarto.statusLabel = "Ocupado";
-          quarto.statusClass = "status-ocupado";
-          renderTabela();
-          modal.style.display = "none";
-          alert(`✅ Check-in de ${quarto.locatario} confirmado com sucesso!\n📅 Check-out: ${quarto.dataCheckout}`);
-        }
-      };
+    const dados = {
+        quartoId: quartoSelecionado.id,
+        nomeHospede: document.getElementById("nomeHospede").value,
+        cpf: document.getElementById("cpf").value,
+        telefone: document.getElementById("telefone").value,
+        email: document.getElementById("email").value,
+        dataCheckin: dataCheckin,
+        dataCheckout: dataCheckout
+    };
+    
+    if (!dados.nomeHospede || !dados.cpf || !dados.telefone) {
+        alert("Preencha nome, CPF e telefone do hóspede!");
+        return;
     }
-  }
-  // Quarto ocupado
-  else if (quarto.status === "ocupado") {
-    modalBody.innerHTML = `
-      <div class="info-ocupado">
-        <h4 style="color: #db3b4f; margin-bottom: 20px;"><i class="fas fa-user-check"></i> Check-in Realizado</h4>
+    
+    try {
+        const response = await fetch(`${API_BASE}/checkin`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados)
+        });
         
-        <div class="info-quarto">
-          <p><i class="fas fa-door-open"></i> <strong>Nº Quarto:</strong> ${quarto.numero}</p>
-          <p><i class="fas fa-bed"></i> <strong>Tipo:</strong> ${quarto.tipo}</p>
-          <p><i class="fas fa-user"></i> <strong>Locatário:</strong> ${quarto.locatario}</p>
-          <p><i class="fas fa-id-card"></i> <strong>CPF:</strong> ${quarto.cpf}</p>
-          <p><i class="fas fa-phone"></i> <strong>Telefone:</strong> ${quarto.telefone}</p>
-          <p><i class="fas fa-envelope"></i> <strong>E-mail:</strong> ${quarto.email}</p>
-          <p><i class="fas fa-calendar-check"></i> <strong>Data Check-in:</strong> ${quarto.dataCheckin}</p>
-          <p><i class="fas fa-calendar-times"></i> <strong>Data Check-out:</strong> ${quarto.dataCheckout}</p>
-        </div>
+        if (!response.ok) {
+            const erro = await response.text();
+            throw new Error(erro);
+        }
         
-        <div class="status-info" style="margin-top: 20px; padding: 15px; background: #f8d7da; border-radius: 10px;">
-          <p style="color: #721c24;"><i class="fas fa-bed"></i> Status: Quarto ocupado até ${quarto.dataCheckout}</p>
-        </div>
-      </div>
-    `;
-    const btnConfirmar = document.getElementById("btnConfirmarCheckin");
-    if (btnConfirmar) btnConfirmar.style.display = "none";
-  }
-  // Quarto em limpeza
-  else if (quarto.status === "limpeza") {
-    modalBody.innerHTML = `
-      <div class="info-limpeza">
-        <h4 style="color: #4078ce; margin-bottom: 20px;"><i class="fas fa-broom"></i> Em Manutenção/Limpeza</h4>
+        alert("Check-in realizado com sucesso!");
+        fecharModal();
         
-        <div class="info-quarto">
-          <p><i class="fas fa-door-open"></i> <strong>Nº Quarto:</strong> ${quarto.numero}</p>
-          <p><i class="fas fa-bed"></i> <strong>Tipo:</strong> ${quarto.tipo}</p>
-        </div>
+        await carregarTodosQuartos();
+        await carregarReservasAtivas();
         
-        <div class="status-info" style="margin-top: 20px; padding: 15px; background: #d1ecf1; border-radius: 10px;">
-          <p style="color: #0c5460;"><i class="fas fa-clock"></i> Status: Quarto em limpeza/manutenção</p>
-          <p style="font-size: 14px; margin-top: 10px;">Previsão de liberação em breve.</p>
-        </div>
-      </div>
-    `;
-    const btnConfirmar = document.getElementById("btnConfirmarCheckin");
-    if (btnConfirmar) btnConfirmar.style.display = "none";
-  }
-
-  modal.style.display = "flex";
+    } catch (erro) {
+        console.error(erro);
+        alert("Erro ao realizar check-in: " + erro.message);
+    }
 }
 
 // Fechar modal
-document.querySelector(".modal-close")?.addEventListener("click", () => {
-  document.getElementById("modalDetalhes").style.display = "none";
+function fecharModal() {
+    const modal = document.getElementById("modalDetalhes");
+    if (modal) modal.style.display = "none";
+    quartoSelecionado = null;
+}
+
+document.querySelector(".modal-close")?.addEventListener("click", fecharModal);
+document.getElementById("btnFecharModal")?.addEventListener("click", fecharModal);
+
+window.addEventListener("click", e => {
+    const modal = document.getElementById("modalDetalhes");
+    if (e.target === modal) fecharModal();
 });
 
-document.getElementById("btnFecharModal")?.addEventListener("click", () => {
-  document.getElementById("modalDetalhes").style.display = "none";
-});
-
-window.addEventListener("click", (e) => {
-  const modal = document.getElementById("modalDetalhes");
-  if (e.target === modal) {
-    modal.style.display = "none";
-  }
-});
-
-// Filtros por status
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-
-    const tab = btn.dataset.tab;
-    switch (tab) {
-      case "quartos":
-        filtroStatus = "todos";
-        break;
-      case "reservados":
-        filtroStatus = "reservado";
-        break;
-      case "ocupados":
-        filtroStatus = "ocupado";
-        break;
-      case "limpeza":
-        filtroStatus = "limpeza";
-        break;
-    }
-    renderTabela();
-  });
-});
-
-// Busca
-document.getElementById("searchInput")?.addEventListener("input", (e) => {
-  searchTerm = e.target.value;
-  renderTabela();
-});
-
-// Inicializar
-renderFiltrosTipo();
-renderTabela();
+// Formatar data
+function formatarData(dataISO) {
+    if (!dataISO) return "-";
+    const partes = dataISO.split("-");
+    if (partes.length !== 3) return dataISO;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}

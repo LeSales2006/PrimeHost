@@ -37,24 +37,24 @@
       </div>
     </section>
 
-    <section class="tabs-section">
-      <div class="container">
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="quartos-tipo">
-            <i class="fas fa-bed"></i> Tipos de Quartos
-          </button>
-          <button class="tab-btn" data-tab="quartos-unidades">
-            <i class="fas fa-door-open"></i> Quartos
-          </button>
-          <button class="tab-btn" data-tab="areas-lazer">
-            <i class="fas fa-swimmer"></i> Áreas de Lazer
-          </button>
-          <button class="tab-btn" data-tab="minha-conta">
-            <i class="fas fa-user-circle"></i> Minha Conta
-          </button>
-        </div>
-      </div>
-    </section>
+	<section class="tabs-section">
+	  <div class="container">
+	    <div class="tabs">
+	      <button class="tab-btn active" data-tab="quartos-tipo">
+	        <i class="fas fa-bed"></i> Tipos de Quartos
+	      </button>
+	      <button class="tab-btn" data-tab="quartos-unidades">
+	        <i class="fas fa-door-open"></i> Quartos
+	      </button>
+	      <button class="tab-btn" data-tab="areas-lazer">
+	        <i class="fas fa-swimmer"></i> Áreas de Lazer
+	      </button>
+	      <button class="tab-btn" data-tab="minha-conta">
+	        <i class="fas fa-user-circle"></i> Minha Conta
+	      </button>
+	    </div>
+	  </div>
+	</section>
 
     <!-- SEÇÃO 1: TIPOS DE QUARTOS -->
     <section id="quartos-tipo" class="admin-section active-section">
@@ -120,81 +120,97 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 4: MINHA CONTA -->
-    <section id="minha-conta" class="admin-section">
-      <div class="container">
-        <div class="section-header">
-          <h2><i class="fas fa-user-circle"></i> Minha Conta</h2>
-          <button class="btn-primary" onclick="abrirModalEditarPerfil()">
-            <i class="fas fa-edit"></i> Editar Perfil
-          </button>
-        </div>
-        <div class="conta-container">
-          <div class="conta-card">
-            <div class="conta-card-header"><i class="fas fa-user"></i><h3>Dados Pessoais</h3></div>
-            <div class="conta-card-body" id="dadosPessoais"></div>
-          </div>
-          <div class="conta-card">
-            <div class="conta-card-header"><i class="fas fa-hotel"></i><h3>Dados do Hotel</h3></div>
-            <div class="conta-card-body" id="dadosHotel"></div>
-          </div>
-          <div class="conta-card">
-            <div class="conta-card-header"><i class="fas fa-chart-line"></i><h3>Resumo da Operação</h3></div>
-            <div class="conta-card-body" id="resumoOperacao"></div>
-          </div>
-          <div class="conta-card full-width">
-            <div class="conta-card-header">
-              <i class="fas fa-history"></i><h3>Atividades Recentes</h3>
-              <button class="btn-clear-history" onclick="limparHistorico()" title="Limpar histórico"><i class="fas fa-trash-alt"></i></button>
-            </div>
-            <div class="conta-card-body" id="historicoAtividades"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+	<!-- SEÇÃO 4: MINHA CONTA -->
+	<section id="minha-conta" class="admin-section">
+	  <div class="container">
+	    <div class="section-header">
+	      <h2><i class="fas fa-user-circle"></i> Minha Conta</h2>
+	      <button class="btn-primary" onclick="abrirModalEditarPerfil()">
+	        <i class="fas fa-edit"></i> Editar Perfil
+	      </button>
+	    </div>
+	    <div class="conta-container">
+	      <div class="conta-card">
+	        <div class="conta-card-header"><i class="fas fa-user"></i><h3>Dados Pessoais</h3></div>
+	        <div class="conta-card-body" id="dadosPessoais"></div>
+	      </div>
+	    </div>
+	  </div>
+	</section>
 
-              <!-- MODAL TIPO QUARTO -->
-              <div id="modalTipoQuarto" class="modal">
-                <div class="modal-content modal-lg">
-                  <div class="modal-header"><h3 id="modalTipoTitle"><i class="fas fa-bed"></i> Cadastrar Tipo de Quarto</h3><span class="modal-close" onclick="fecharModal('modalTipoQuarto')">&times;</span></div>
-                  <div class="modal-body">
+    <!-- MODAL TIPO QUARTO COM PROMOÇÃO -->
+    <div id="modalTipoQuarto" class="modal">
+      <div class="modal-content modal-lg">
+        <div class="modal-header">
+          <h3 id="modalTipoTitle"><i class="fas fa-bed"></i> Cadastrar Tipo de Quarto</h3>
+          <span class="modal-close" onclick="fecharModal('modalTipoQuarto')">&times;</span>
+        </div>
+        <div class="modal-body">
           <form id="formTipoQuarto">
-              <input type="hidden" id="tipoQuartoId">
+            <input type="hidden" id="tipoQuartoId">
 
+            <div class="form-group">
+              <label><i class="fas fa-tag"></i> Nome do Tipo *</label>
+              <input type="text" id="tipoNome" placeholder="Ex: Prime 1" required>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-image"></i> Foto *</label>
+              <input type="file" id="tipoFoto" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-dollar-sign"></i> Preço por Diária (R$) *</label>
+              <input type="number" id="tipoPreco" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-info-circle"></i> Descrição *</label>
+              <textarea id="tipoDescricao" rows="4"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group half">
+                <label><i class="fas fa-users"></i> Capacidade</label>
+                <input type="number" id="tipoCapacidade" value="2">
+              </div>
+              <div class="form-group half">
+                <label><i class="fas fa-bed"></i> Camas</label>
+                <input type="text" id="tipoCamas" placeholder="Ex: 1 King">
+              </div>
+            </div>
+
+            <!-- CAMPOS DE PROMOÇÃO -->
+            <div class="form-group">
+                        <label class="switch-label">
+                          <span class="switch-icon"><i class="fas fa-tag"></i></span>
+                          <span class="switch-text">Oferecer Promoção</span>
+                          <label class="switch">
+                        <input type="checkbox" id="tipoTemPromocao">
+                      <span class="slider round"></span>
+                  </label>
+               </label>
+            </div>    
+
+            <div id="promocaoFields" style="display: none;">
               <div class="form-group">
-                  <label><i class="fas fa-tag"></i> Nome do Tipo *</label>
-                  <input type="text" id="tipoNome" placeholder="Ex: Prime 1" required>
+                <label><i class="fas fa-dollar-sign"></i> Preço Promocional (R$)</label>
+                <input type="number" id="tipoPrecoPromocional" step="0.01" placeholder="Ex: 299.00">
+                <small>Preço com desconto que aparecerá na home</small>
               </div>
-
+              
               <div class="form-group">
-                  <label><i class="fas fa-image"></i> Foto *</label>
-                  <input type="file" id="tipoFoto" accept="image/*" required>
+                <label><i class="fas fa-gift"></i> Descrição da Promoção</label>
+                <input type="text" id="tipoDescricaoPromocao" placeholder="Ex: -20% para reservas de 3+ noites">
+                <small>Texto que aparece no selo de promoção</small>
               </div>
-
-              <div class="form-group">
-                  <label><i class="fas fa-dollar-sign"></i> Preço por Diária (R$) *</label>
-                  <input type="number" id="tipoPreco" step="0.01" required>
-              </div>
-
-              <div class="form-group">
-                  <label><i class="fas fa-info-circle"></i> Descrição *</label>
-                  <textarea id="tipoDescricao" rows="4"></textarea>
-              </div>
-
-              <div class="form-row">
-                  <div class="form-group half">
-                      <label><i class="fas fa-users"></i> Capacidade</label>
-                      <input type="number" id="tipoCapacidade" value="2">
-                  </div>
-
-                  <div class="form-group half">
-                      <label><i class="fas fa-bed"></i> Camas</label>
-                      <input type="text" id="tipoCamas" placeholder="Ex: 1 King">
-                  </div>
-              </div>
+            </div>
           </form>
         </div>
-        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalTipoQuarto')">Cancelar</button><button class="btn-confirmar" onclick="salvarTipoQuarto()">Salvar</button></div>
+        <div class="modal-footer">
+          <button class="btn-cancelar" onclick="fecharModal('modalTipoQuarto')">Cancelar</button>
+          <button class="btn-confirmar" onclick="salvarTipoQuarto()">Salvar</button>
+        </div>
       </div>
     </div>
 
@@ -231,24 +247,35 @@
       </div>
     </div>
 
-    <!-- MODAL EDITAR PERFIL -->
-    <div id="modalEditarPerfil" class="modal">
-      <div class="modal-content modal-lg">
-        <div class="modal-header"><h3><i class="fas fa-user-edit"></i> Editar Perfil</h3><span class="modal-close" onclick="fecharModal('modalEditarPerfil')">&times;</span></div>
-        <div class="modal-body">
-          <form id="formEditarPerfil">
-            <h4 style="color:#d4af37;margin-bottom:15px;"><i class="fas fa-user"></i> Dados Pessoais</h4>
-            <div class="form-row"><div class="form-group half"><label>Nome Completo *</label><input type="text" id="perfilNome" required></div><div class="form-group half"><label>E-mail *</label><input type="email" id="perfilEmail" required></div></div>
-            <div class="form-row"><div class="form-group half"><label>Telefone *</label><input type="tel" id="perfilTelefone" required></div><div class="form-group half"><label>CPF *</label><input type="text" id="perfilDocumento" required></div></div>
-            <h4 style="color:#d4af37;margin:25px 0 15px;"><i class="fas fa-hotel"></i> Dados do Hotel</h4>
-            <div class="form-row"><div class="form-group half"><label>Nome do Hotel *</label><input type="text" id="perfilHotelNome" required></div><div class="form-group half"><label>CNPJ *</label><input type="text" id="perfilHotelCnpj" required></div></div>
-            <div class="form-group"><label>Endereço *</label><input type="text" id="perfilHotelEndereco" required></div>
-            <div class="form-row"><div class="form-group half"><label>Categoria</label><select id="perfilHotelCategoria"><option>1 Estrela</option><option>2 Estrelas</option><option>3 Estrelas</option><option>4 Estrelas</option><option>5 Estrelas</option><option>Luxo</option></select></div><div class="form-group half"><label>Site</label><input type="text" id="perfilHotelSite" placeholder="www.seuhotel.com"></div></div>
-          </form>
-        </div>
-        <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalEditarPerfil')">Cancelar</button><button class="btn-confirmar" onclick="salvarPerfil()">Salvar</button></div>
-      </div>
-    </div>
+	<!-- MODAL EDITAR PERFIL -->
+	<div id="modalEditarPerfil" class="modal">
+	  <div class="modal-content">
+	    <div class="modal-header">
+	      <h3><i class="fas fa-user-edit"></i> Editar Perfil</h3>
+	      <span class="modal-close" onclick="fecharModal('modalEditarPerfil')">&times;</span>
+	    </div>
+	    <div class="modal-body">
+	      <form id="formEditarPerfil">
+	        <div class="form-group">
+	          <label><i class="fas fa-user"></i> Nome Completo *</label>
+	          <input type="text" id="perfilNome" required>
+	        </div>
+	        <div class="form-group">
+	          <label><i class="fas fa-envelope"></i> E-mail *</label>
+	          <input type="email" id="perfilEmail" required>
+	        </div>
+	        <div class="form-group">
+	          <label><i class="fas fa-phone"></i> Telefone *</label>
+	          <input type="tel" id="perfilTelefone" required>
+	        </div>
+	      </form>
+	    </div>
+	    <div class="modal-footer">
+	      <button class="btn-cancelar" onclick="fecharModal('modalEditarPerfil')">Cancelar</button>
+	      <button class="btn-confirmar" onclick="salvarPerfil()">Salvar</button>
+	    </div>
+	  </div>
+	</div>
 
     <!-- MODAL CONFIRMAR EXCLUSÃO -->
     <div id="modalConfirmDelete" class="modal">
@@ -258,6 +285,72 @@
         <div class="modal-footer"><button class="btn-cancelar" onclick="fecharModal('modalConfirmDelete')">Cancelar</button><button class="btn-danger" id="confirmDeleteBtn">Excluir</button></div>
       </div>
     </div>
+	
+	<!-- MODAL NOVA RESERVA -->
+	<div id="modalReserva" class="modal">
+	    <div class="modal-content modal-lg">
+	        <div class="modal-header">
+	            <h3><i class="fas fa-calendar-plus"></i> Nova Reserva Antecipada</h3>
+	            <span class="modal-close" onclick="fecharModal('modalReserva')">&times;</span>
+	        </div>
+	        <div class="modal-body">
+	            <form id="formReserva">
+	                <div class="form-group">
+	                    <label><i class="fas fa-door-open"></i> Quarto *</label>
+	                    <select id="reservaQuartoId" required>
+	                        <option value="">Selecione um quarto</option>
+	                    </select>
+	                </div>
+	                
+	                <div class="form-group">
+	                    <label><i class="fas fa-user"></i> Hóspede *</label>
+	                    <select id="reservaHospedeId">
+	                        <option value="">Selecionar hóspede existente</option>
+	                    </select>
+	                </div>
+	                
+	                <div class="form-group">
+	                    <label><i class="fas fa-user-plus"></i> Ou cadastrar novo hóspede</label>
+	                    <div class="form-row">
+	                        <div class="form-group half">
+	                            <input type="text" id="reservaNovoNome" placeholder="Nome completo">
+	                        </div>
+	                        <div class="form-group half">
+	                            <input type="text" id="reservaNovoCpf" placeholder="CPF">
+	                        </div>
+	                    </div>
+	                    <div class="form-row">
+	                        <div class="form-group half">
+	                            <input type="text" id="reservaNovoTelefone" placeholder="Telefone">
+	                        </div>
+	                        <div class="form-group half">
+	                            <input type="email" id="reservaNovoEmail" placeholder="E-mail">
+	                        </div>
+	                    </div>
+	                </div>
+	                
+	                <div class="form-row">
+	                    <div class="form-group half">
+	                        <label><i class="fas fa-calendar-check"></i> Data Check-in *</label>
+	                        <input type="date" id="reservaDataCheckin" required>
+	                    </div>
+	                    <div class="form-group half">
+	                        <label><i class="fas fa-calendar-times"></i> Data Check-out *</label>
+	                        <input type="date" id="reservaDataCheckout" required>
+	                    </div>
+	                </div>
+	                
+	                <div class="form-group" id="disponibilidadeMsg" style="display:none;">
+	                    <div style="padding:10px; border-radius:5px;"></div>
+	                </div>
+	            </form>
+	        </div>
+	        <div class="modal-footer">
+	            <button class="btn-cancelar" onclick="fecharModal('modalReserva')">Cancelar</button>
+	            <button class="btn-confirmar" onclick="salvarReserva()">Salvar Reserva</button>
+	        </div>
+	    </div>
+	</div>
   </main>
 
   <footer>

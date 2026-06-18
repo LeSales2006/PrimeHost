@@ -1,87 +1,519 @@
-// Inicializar AOS
-AOS.init({ duration: 1000, once: true, offset: 100 });
+// analise.js - Versão completa
 
-// Header scroll effect
-window.addEventListener('scroll', function() {
-  const header = document.querySelector('header');
-  if (window.scrollY > 50) header.classList.add('scrolled');
-  else header.classList.remove('scrolled');
+const API_URL = "http://localhost:8080/api";
+
+let anoSelecionado = 2026;
+let graficoFaturamento = null;
+let graficoOcupacao = null;
+let graficoQuartos = null;
+let graficoAvaliacoes = null;
+
+// Meses para os gráficos
+const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+
+// Inicializar
+document.addEventListener("DOMContentLoaded", () => {
+    AOS.init({ duration: 1000, once: true, offset: 100 });
+    
+    // Header scroll
+    window.addEventListener("scroll", () => {
+        const header = document.querySelector("header");
+        if (window.scrollY > 50) header.classList.add("scrolled");
+        else header.classList.remove("scrolled");
+    });
+    
+    // Carregar dados iniciais
+    carregarResumo(anoSelecionado);
+    carregarFaturamento(anoSelecionado);
+    carregarOcupacao(anoSelecionado);
+    carregarRankingQuartos();
+    carregarAvaliacoes();
+    carregarReservasParaAvaliar();
+    carregarTabelaFaturamento(anoSelecionado);
+    
+    // Configurar filtro de ano
+    document.getElementById("anoSelect").value = anoSelecionado;
+    
+    // Configurar estrelas no modal
+    const stars = document.querySelectorAll(".star");
+    stars.forEach(star => {
+        star.addEventListener("click", () => {
+            const nota = parseInt(star.dataset.value);
+            atualizarEstrelas(nota);
+        });
+    });
 });
 
-// ==================== DADOS ====================
-let anoSelecionado = 2026;
-let faturamentoMensal = {};
-let ocupacaoMensal = {};
-let quartosRequisitados = {};
-let avaliacoes = [];
+// =====================
+// CARDS DE RESUMO
+// =====================
 
-// Dados de faturamento por mês
-const dadosFaturamento = {
-  2024: [18500, 19200, 21000, 22500, 24500, 26800, 28900, 29500, 27800, 25900, 23500, 21500],
-  2025: [19800, 20500, 22800, 24200, 26800, 28900, 31200, 32500, 30800, 28500, 26200, 24100],
-  2026: [22500, 23800, 25900, 28100, 31200, 34500, 36800, 38200, 35900, 33100, 29800, 27200]
-};
-
-// Dados de ocupação por mês (%)
-const dadosOcupacao = {
-  2024: [58, 62, 68, 72, 78, 82, 88, 86, 79, 71, 64, 59],
-  2025: [62, 65, 72, 76, 82, 86, 91, 89, 83, 75, 68, 63],
-  2026: [68, 71, 78, 82, 88, 92, 95, 94, 89, 81, 73, 67]
-};
-
-// Dados de quartos mais requisitados
-const dadosQuartosRequisitados = {
-  "Prime 1": 245,
-  "Prime 2": 189,
-  "Prime 3": 156,
-  "Comum 1": 312,
-  "Comum 2": 278,
-  "Comum 3": 198,
-  "Comum 4": 145,
-  "Comum 5": 98,
-  "Comum 6": 87
-};
-
-// Avaliações iniciais
-let avaliacoesList = [
-  { id: 1, nome: "Carlos Alberto Silva", nota: 5, comentario: "Hotel maravilhoso, atendimento impecável! Quarto muito confortável e limpo. Com certeza voltarei.", data: "2026-03-15" },
-  { id: 2, nome: "Mariana Santos", nota: 4, comentario: "Ótima experiência, café da manhã excelente. Apenas o check-in demorou um pouco.", data: "2026-03-10" },
-  { id: 3, nome: "Roberto Oliveira", nota: 5, comentario: "Melhor hotel que já fiquei! Estrutura completa, funcionários super atenciosos.", data: "2026-03-05" },
-  { id: 4, nome: "Fernanda Lima", nota: 3, comentario: "Hotel bonito mas o ar condicionado estava com problema. Atendimento bom.", data: "2026-02-28" },
-  { id: 5, nome: "Ricardo Mendes", nota: 5, comentario: "Fantástico! Piscina aquecida, spa maravilhoso. Recomendo!", data: "2026-02-20" },
-  { id: 6, nome: "Patrícia Costa", nota: 4, comentario: "Quarto espaçoso, cama confortável. Ótimo custo-benefício.", data: "2026-02-15" },
-  { id: 7, nome: "André Rodrigues", nota: 5, comentario: "Atendimento nota 10! Equipe muito prestativa.", data: "2026-02-10" },
-  { id: 8, nome: "Juliana Ferreira", nota: 4, comentario: "Muito bom, só a localização que é um pouco afastada.", data: "2026-02-05" }
-];
-
-// Gráficos
-let chartFaturamento = null;
-let chartQuartos = null;
-let chartAvaliacoes = null;
-let chartOcupacao = null;
-
-// Carregar dados do localStorage
-function carregarDados() {
-  const saved = localStorage.getItem('avaliacoes');
-  if (saved) {
-    avaliacoesList = JSON.parse(saved);
-  } else {
-    avaliacoesList.forEach(a => { if (!a.id) a.id = Date.now() + Math.random(); });
-    salvarDados();
-  }
+async function carregarResumo(ano) {
+    try {
+        const response = await fetch(`${API_URL}/analise/resumo?ano=${ano}`);
+        
+        if (!response.ok) throw new Error("Erro ao carregar resumo");
+        
+        const dados = await response.json();
+        
+        document.getElementById("faturamentoTotal").innerHTML = `R$ ${formatarMoeda(dados.faturamentoTotal)}`;
+        document.getElementById("taxaOcupacao").innerHTML = `${dados.taxaOcupacao}%`;
+        document.getElementById("avaliacaoMedia").innerHTML = dados.avaliacaoMedia.toFixed(1);
+        document.getElementById("totalHospedes").innerHTML = dados.totalHospedes;
+        
+    } catch (erro) {
+        console.error("Erro ao carregar resumo:", erro);
+        // Dados mockados para fallback
+        document.getElementById("faturamentoTotal").innerHTML = "R$ 0";
+        document.getElementById("taxaOcupacao").innerHTML = "0%";
+        document.getElementById("avaliacaoMedia").innerHTML = "0.0";
+        document.getElementById("totalHospedes").innerHTML = "0";
+    }
 }
 
-function salvarDados() {
-  localStorage.setItem('avaliacoes', JSON.stringify(avaliacoesList));
+// =====================
+// GRÁFICO FATURAMENTO
+// =====================
+
+async function carregarFaturamento(ano) {
+    try {
+        const response = await fetch(`${API_URL}/analise/faturamento?ano=${ano}`);
+        
+        if (!response.ok) throw new Error("Erro ao carregar faturamento");
+        
+        const dados = await response.json();
+        const valores = dados.valores;
+        
+        const ctx = document.getElementById("graficoFaturamento").getContext("2d");
+        
+        if (graficoFaturamento) graficoFaturamento.destroy();
+        
+        graficoFaturamento = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: meses,
+                datasets: [{
+                    label: `Faturamento ${ano} (R$)`,
+                    data: valores,
+                    backgroundColor: "rgba(212, 175, 55, 0.7)",
+                    borderColor: "#d4af37",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `R$ ${formatarMoeda(context.raw)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+    } catch (erro) {
+        console.error("Erro ao carregar faturamento:", erro);
+    }
 }
 
-// Meses
-const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+// =====================
+// GRÁFICO OCUPAÇÃO
+// =====================
 
-// Atualizar resumo
-function atualizarResumo() {
-  const faturamentoAno = dadosFaturamento[anoSelecionado] || dadosFaturamento[2026];
-  const ocupacaoAno = dadosOcupacao[anoSelecionado] || dadosOcupacao[2026];
-  
-  const totalFaturamento
+async function carregarOcupacao(ano) {
+    try {
+        const response = await fetch(`${API_URL}/analise/ocupacao?ano=${ano}`);
+        
+        if (!response.ok) throw new Error("Erro ao carregar ocupação");
+        
+        const dados = await response.json();
+        const valores = dados.ocupacao;
+        
+        const ctx = document.getElementById("graficoOcupacao").getContext("2d");
+        
+        if (graficoOcupacao) graficoOcupacao.destroy();
+        
+        graficoOcupacao = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: meses,
+                datasets: [{
+                    label: `Taxa de Ocupação ${ano} (%)`,
+                    data: valores,
+                    backgroundColor: "rgba(79, 197, 138, 0.2)",
+                    borderColor: "#4fc58a",
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.raw.toFixed(1)}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+    } catch (erro) {
+        console.error("Erro ao carregar ocupação:", erro);
+    }
+}
+
+// =====================
+// RANKING QUARTOS
+// =====================
+
+async function carregarRankingQuartos() {
+    try {
+        const response = await fetch(`${API_URL}/analise/ranking-quartos`);
+        
+        if (!response.ok) throw new Error("Erro ao carregar ranking");
+        
+        const ranking = await response.json();
+        
+        const labels = ranking.map(item => item.nome);
+        const dados = ranking.map(item => item.quantidade);
+        
+        const ctx = document.getElementById("graficoQuartos").getContext("2d");
+        
+        if (graficoQuartos) graficoQuartos.destroy();
+        
+        graficoQuartos = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Quantidade de reservas",
+                    data: dados,
+                    backgroundColor: "rgba(212, 175, 55, 0.7)",
+                    borderColor: "#d4af37",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: "y"
+            }
+        });
+        
+    } catch (erro) {
+        console.error("Erro ao carregar ranking:", erro);
+    }
+}
+
+// =====================
+// TABELA FATURAMENTO DETALHADO
+// =====================
+
+async function carregarTabelaFaturamento(ano) {
+    try {
+        const response = await fetch(`${API_URL}/analise/faturamento/detalhado?ano=${ano}`);
+        if (!response.ok) throw new Error("Erro ao carregar detalhamento");
+        
+        const dados = await response.json();
+        const tbody = document.getElementById("tabelaFaturamentoBody");
+        
+        if (!tbody) return;
+        
+        if (dados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Nenhum dado disponível</td></tr>`;
+            return;
+        }
+        
+        tbody.innerHTML = dados.map(item => `
+            <tr>
+                <td>${item.mes}</td>
+                <td>${item.diarias}</td>
+                <td>R$ ${formatarMoeda(item.faturamento)}</td>
+                <td>${item.ocupacao}%</td>
+                <td>${item.avaliacao} ★</td>
+            </tr>
+        `).join("");
+        
+    } catch (erro) {
+        console.error("Erro ao carregar tabela:", erro);
+        const tbody = document.getElementById("tabelaFaturamentoBody");
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">Erro ao carregar dados</td></tr>`;
+        }
+    }
+}
+
+// =====================
+// AVALIAÇÕES
+// =====================
+
+// Carregar reservas disponíveis para avaliação
+async function carregarReservasParaAvaliar() {
+    try {
+        const response = await fetch(`${API_URL}/analise/reservas/para-avaliar`);
+        
+        if (!response.ok) throw new Error("Erro ao carregar reservas");
+        
+        const reservas = await response.json();
+        const select = document.getElementById("reservaSelect");
+        
+        if (!select) return;
+        
+        select.innerHTML = '<option value="">Selecione uma estadia finalizada</option>';
+        
+        reservas.forEach(reserva => {
+            const option = document.createElement("option");
+            option.value = reserva.id;
+            option.textContent = `${reserva.quarto?.numero} - ${reserva.hospede?.nome} (${formatarData(reserva.dataCheckin)} a ${formatarData(reserva.dataCheckout)})`;
+            select.appendChild(option);
+        });
+        
+        // Mostrar informações ao selecionar
+        select.addEventListener("change", () => {
+            const reservaId = parseInt(select.value);
+            const reserva = reservas.find(r => r.id === reservaId);
+            
+            if (reserva) {
+                document.getElementById("infoEstadia").style.display = "block";
+                document.getElementById("infoHospede").textContent = reserva.hospede?.nome || "-";
+                document.getElementById("infoPeriodo").textContent = `${formatarData(reserva.dataCheckin)} a ${formatarData(reserva.dataCheckout)}`;
+                document.getElementById("infoQuarto").textContent = `${reserva.quarto?.numero} - ${reserva.quarto?.tipo?.nome}`;
+            } else {
+                document.getElementById("infoEstadia").style.display = "none";
+            }
+        });
+        
+    } catch (erro) {
+        console.error("Erro ao carregar reservas:", erro);
+    }
+}
+
+// Carregar lista de avaliações
+async function carregarAvaliacoes() {
+    try {
+        const response = await fetch(`${API_URL}/analise/avaliacoes`);
+        
+        if (!response.ok) throw new Error("Erro ao carregar avaliações");
+        
+        const avaliacoes = await response.json();
+        
+        // Atualizar média das estrelas
+        if (avaliacoes.length > 0) {
+            const soma = avaliacoes.reduce((acc, av) => acc + av.nota, 0);
+            const media = soma / avaliacoes.length;
+            document.getElementById("mediaEstrelas").innerHTML = media.toFixed(1);
+        }
+        
+        // Renderizar lista de avaliações
+        const grid = document.getElementById("avaliacoesGrid");
+        if (!grid) return;
+        
+        if (avaliacoes.length === 0) {
+            grid.innerHTML = `<div style="text-align:center; padding:50px;">Nenhuma avaliação cadastrada.</div>`;
+            return;
+        }
+        
+        grid.innerHTML = avaliacoes.map(av => `
+            <div class="avaliacao-card">
+                <div class="avaliacao-header">
+                    <span class="avaliacao-nome">${av.nomeHospede}</span>
+                    <span class="avaliacao-estrelas">${"★".repeat(av.nota)}${"☆".repeat(5 - av.nota)}</span>
+                </div>
+                <div class="avaliacao-data">${formatarData(av.data)}</div>
+                <div class="avaliacao-comentario">${av.comentario || "Sem comentário"}</div>
+            </div>
+        `).join("");
+        
+        // Configurar gráfico de distribuição das avaliações
+        const distribuicao = [0, 0, 0, 0, 0];
+        avaliacoes.forEach(av => {
+            if (av.nota >= 1 && av.nota <= 5) {
+                distribuicao[av.nota - 1]++;
+            }
+        });
+        
+        const ctx = document.getElementById("graficoAvaliacoes").getContext("2d");
+        
+        if (graficoAvaliacoes) graficoAvaliacoes.destroy();
+        
+        graficoAvaliacoes = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["1 ★", "2 ★", "3 ★", "4 ★", "5 ★"],
+                datasets: [{
+                    label: "Quantidade de avaliações",
+                    data: distribuicao,
+                    backgroundColor: "rgba(212, 175, 55, 0.7)",
+                    borderColor: "#d4af37",
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+        
+    } catch (erro) {
+        console.error("Erro ao carregar avaliações:", erro);
+    }
+}
+
+// Salvar avaliação vinculada à reserva
+async function salvarAvaliacao() {
+    const reservaId = document.getElementById("reservaSelect").value;
+    const nota = parseInt(document.getElementById("avaliacaoNota").value);
+    const comentario = document.getElementById("avaliacaoComentario").value.trim();
+    
+    if (!reservaId) {
+        alert("Selecione uma estadia para avaliar!");
+        return;
+    }
+    
+    if (nota === 0) {
+        alert("Selecione uma avaliação (1 a 5 estrelas)!");
+        return;
+    }
+    
+    const avaliacao = {
+        nota: nota,
+        comentario: comentario,
+        data: new Date().toISOString().split("T")[0]
+    };
+    
+    try {
+        const response = await fetch(`${API_URL}/analise/avaliacoes?reservaId=${reservaId}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(avaliacao)
+        });
+        
+        if (!response.ok) {
+            const erro = await response.text();
+            throw new Error(erro);
+        }
+        
+        alert("Avaliação salva com sucesso!");
+        fecharModal("modalAvaliacao");
+        carregarAvaliacoes();
+        carregarReservasParaAvaliar();
+        
+    } catch (erro) {
+        console.error("Erro ao salvar avaliação:", erro);
+        alert("Erro ao salvar avaliação: " + erro.message);
+    }
+}
+
+// =====================
+// MODAL DE AVALIAÇÃO
+// =====================
+
+let estrelasSelecionadas = 0;
+
+function abrirModalAvaliacao() {
+    carregarReservasParaAvaliar();  // Recarregar lista
+    const modal = document.getElementById("modalAvaliacao");
+    if (modal) {
+        document.getElementById("reservaSelect").value = "";
+        document.getElementById("infoEstadia").style.display = "none";
+        document.getElementById("avaliacaoComentario").value = "";
+        estrelasSelecionadas = 0;
+        atualizarEstrelas(0);
+        modal.style.display = "flex";
+    }
+}
+
+function fecharModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) modal.style.display = "none";
+}
+
+function atualizarEstrelas(nota) {
+    const stars = document.querySelectorAll(".star");
+    stars.forEach((star, index) => {
+        if (index < nota) {
+            star.innerHTML = "★";
+            star.classList.add("active");
+        } else {
+            star.innerHTML = "☆";
+            star.classList.remove("active");
+        }
+    });
+    document.getElementById("avaliacaoNota").value = nota;
+    estrelasSelecionadas = nota;
+}
+
+// =====================
+// FILTRAR POR ANO
+// =====================
+
+function filtrarAno() {
+    const select = document.getElementById("anoSelect");
+    anoSelecionado = parseInt(select.value);
+    
+    carregarResumo(anoSelecionado);
+    carregarFaturamento(anoSelecionado);
+    carregarOcupacao(anoSelecionado);
+    carregarTabelaFaturamento(anoSelecionado);
+    // Ranking e avaliações não dependem do ano
+}
+
+// =====================
+// EXPORTAR CSV
+// =====================
+
+async function exportarCSV() {
+    try {
+        const response = await fetch(`${API_URL}/analise/faturamento?ano=${anoSelecionado}`);
+        
+        if (!response.ok) throw new Error("Erro ao gerar CSV");
+        
+        const dados = await response.json();
+        const valores = dados.valores;
+        
+        let csv = "Mês,Faturamento (R$)\n";
+        meses.forEach((mes, index) => {
+            csv += `${mes},${valores[index].toFixed(2)}\n`;
+        });
+        
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        
+        link.href = url;
+        link.setAttribute("download", `faturamento_${anoSelecionado}.csv`);
+        link.style.display = "none";
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        
+    } catch (erro) {
+        console.error("Erro ao exportar CSV:", erro);
+        alert("Erro ao gerar arquivo CSV");
+    }
+}
+
+// =====================
+// FUNÇÕES AUXILIARES
+// =====================
+
+function formatarMoeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function formatarData(dataISO) {
+    if (!dataISO) return "-";
+    const partes = dataISO.split("-");
+    if (partes.length !== 3) return dataISO;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }

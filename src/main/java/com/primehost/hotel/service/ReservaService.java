@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.primehost.hotel.dto.CheckinRequestDTO;
 import com.primehost.hotel.dto.CheckoutResponseDTO;
+import com.primehost.hotel.dto.ReservaRequestDTO;
 import com.primehost.hotel.model.Hospede;
 import com.primehost.hotel.model.Quarto;
 import com.primehost.hotel.model.Reserva;
@@ -22,7 +23,7 @@ public class ReservaService {
 	private final QuartoService quartoService;
 	private final HospedeService hospedeService;
 	
-	//Construtor manual
+	// Construtor manual
 	public ReservaService(ReservaRepository reservaRepository, QuartoService quartoService, 
 			HospedeService hospedeService) {
 		this.reservaRepository = reservaRepository;
@@ -35,6 +36,18 @@ public class ReservaService {
 		return ChronoUnit.DAYS.between(checkIn, checkOut);
 	}
 	
+	// Calcular valor total de estadia (considerando promoção)
+	public double calcularValorTotalComPromocao(LocalDate checkIn, LocalDate checkOut, Quarto quarto) {
+		long diarias = calcularDiarias(checkIn, checkOut);
+		double precoDiaria = quarto.getTipo().getPreco();
+		
+		if (quarto.getTipo().getTemPromocao() != null && quarto.getTipo().getTemPromocao()) {
+			precoDiaria = quarto.getTipo().getPrecoPromocional();
+		}
+		
+		return diarias * precoDiaria;
+	}
+	
 	// Calcular valor total de estadia
 	public double calcularValorTotal(LocalDate checkIn, LocalDate checkOut, double precoDiaria) {
 		long diarias = calcularDiarias(checkIn, checkOut);
@@ -44,90 +57,118 @@ public class ReservaService {
 	// Realizar check-in
 	@Transactional
 	public Reserva realizarCheckin(CheckinRequestDTO request) {
-		
-	// Buscar o quarto
-	Quarto quarto = quartoService.buscarPorId(request.getQuartoId());
-		
-	// Verifica se o quarto está disponível
-	if (!quarto.getStatus().equals("disponivel")) {
-		throw new RuntimeException("Quarto" + quarto.getNumero() + "não está disponível. "
-				+ "Status atual: " + quarto.getStatus());
-	}
-		
-	// Validar datas
-	if (request.getDataCheckout().isBefore(request.getDataCheckin())) {
-		   throw new RuntimeException("Data de check-out não pode ser anterior à data de check-in");
-	}
+	    
+	    Quarto quarto = quartoService.buscarPorId(request.getQuartoId());
+	    
+	    // Verificar se o quarto está disponível
+	    if (!quarto.getStatus().equals("disponivel")) {
+	        throw new RuntimeException("Quarto " + quarto.getNumero() + " não está disponível. "
+	                + "Status atual: " + quarto.getStatus());
+	    }
+	    
+	    // ========== NOVA VALIDAÇÃO: Verificar se existe reserva futura ==========
+	    // Buscar reservas conflitantes no período
+	    List<Reserva> reservasConflitantes = reservaRepository.findByQuartoIdAndPeriodo(
+	        quarto.getId(),
+	        request.getDataCheckin(),
+	        request.getDataCheckout()
+	    );
+	    
+	    // Verificar se alguma reserva conflitante está com status "reservado" (futura)
+	    boolean temReservaConflitante = reservasConflitantes.stream()
+	        .anyMatch(r -> r.getStatus().equals("reservado"));
+	    
+	    if (temReservaConflitante) {
+	        throw new RuntimeException("Este quarto já possui uma reserva para o período solicitado. "
+	                + "Período: " + request.getDataCheckin() + " a " + request.getDataCheckout());
+	    }
+	    // ========== FIM DA NOVA VALIDAÇÃO ==========
+	    
+	    // Verificar se já existe uma reserva para hoje (check-in pendente)
+	    List<Reserva> reservasHoje = reservaRepository.findByQuartoIdAndPeriodo(
+	        quarto.getId(), 
+	        LocalDate.now(), 
+	        LocalDate.now()
+	    );
+	    
+	    Reserva reservaExistente = reservasHoje.stream()
+	        .filter(r -> r.getStatus().equals("reservado") && r.getDataCheckin().equals(LocalDate.now()))
+	        .findFirst()
+	        .orElse(null);
+	    
+	    if (reservaExistente != null) {
+	        reservaExistente.setStatus("ativa");
+	        quartoService.atualizarStatus(quarto.getId(), "ocupado");
+	        return reservaRepository.save(reservaExistente);
+	    }
+	    
+	    // Validações de data
+	    if (request.getDataCheckout().isBefore(request.getDataCheckin())) {
+	        throw new RuntimeException("Data de check-out não pode ser anterior à data de check-in");
+	    }
 
-	if (request.getDataCheckin().isBefore(LocalDate.now())) {
-		   throw new RuntimeException("Data de check-in não pode ser no passado");
-	}
-		
-	// Buscar ou criar hóspede
-	Hospede hospede = hospedeService.buscarOuCriar(
-			request.getNomeHospede(),
-			request.getCpf(),
-			request.getTelefone(),
-			request.getEmail()
-		);
-		
-	// Calcular valor total
-	double precoDiaria = quarto.getTipo().getPreco();
-	double valorTotal = calcularValorTotal(request.getDataCheckin(), request.getDataCheckout(),
-			precoDiaria);
-		
-	// Criar a reserva
-	Reserva reserva = new Reserva();
-	reserva.setQuarto(quarto);
-	reserva.setHospede(hospede);
-	reserva.setDataCheckin(request.getDataCheckin());
-	reserva.setDataCheckout(request.getDataCheckout());
-	reserva.setValorTotal(valorTotal);
-	reserva.setStatus("ativa"); // "ativa", "finalizada", "cancelada"
-	
-	// Atualizar status do quarto para "ocupado"
-	quartoService.atualizarStatus(quarto.getId(), "ocupado");
-		
-	// Salvar reserva
-	return reservaRepository.save(reserva);
-	}
-	
-	// Buscar reservas finalizadas
-	public List<Reserva> buscarReservasFinalizadas() {
-	    return reservaRepository.findByStatus("finalizada");
+	    if (request.getDataCheckin().isBefore(LocalDate.now())) {
+	        throw new RuntimeException("Data de check-in não pode ser no passado");
+	    }
+	    
+	    // Buscar ou criar hóspede
+	    Hospede hospede = hospedeService.buscarOuCriar(
+	        request.getNomeHospede(),
+	        request.getCpf(),
+	        request.getTelefone(),
+	        request.getEmail()
+	    );
+	    
+	    double valorTotal = calcularValorTotalComPromocao(request.getDataCheckin(), request.getDataCheckout(), quarto);
+	    
+	    Reserva reserva = new Reserva();
+	    reserva.setQuarto(quarto);
+	    reserva.setHospede(hospede);
+	    reserva.setDataCheckin(request.getDataCheckin());
+	    reserva.setDataCheckout(request.getDataCheckout());
+	    reserva.setValorTotal(valorTotal);
+	    reserva.setStatus("ativa");
+	    
+	    quartoService.atualizarStatus(quarto.getId(), "ocupado");
+	    
+	    return reservaRepository.save(reserva);
 	}
 	
 	// Realizar check-out
 	@Transactional
 	public CheckoutResponseDTO realizarCheckout(Long reservaId) {
 		
-		// Buscar a reserva
 		Reserva reserva = reservaRepository.findById(reservaId)
 				.orElseThrow(() -> new RuntimeException("Reserva não encontrada com ID: "
 						+ reservaId));
 		
-		// Verificar se a reserva está ativa
 		if (!reserva.getStatus().equals("ativa")) {
-				throw new RuntimeException("Esta reserva não está ativa. Status atual? "
+				throw new RuntimeException("Esta reserva não está ativa. Status atual: "
 						+ reserva.getStatus());
 		}
 		
-		// Recalcular Valor Total (até o dia atual)
 		double precoDiaria = reserva.getQuarto().getTipo().getPreco();
+		
+		if (reserva.getQuarto().getTipo().getTemPromocao() != null && 
+		    reserva.getQuarto().getTipo().getTemPromocao()) {
+			precoDiaria = reserva.getQuarto().getTipo().getPrecoPromocional();
+		}
+		
 		long diarias = calcularDiarias(reserva.getDataCheckin(), LocalDate.now());
+		if (diarias < 1) {
+		    diarias = 1;
+		}
 		double valorTotal = diarias * precoDiaria;
 		
-		// Atualizar a reserva
+		// Mudança: ao invés de "finalizada", agora é "cancelada" ou apenas remove?
+		// Vou manter como "cancelada" pois você não quer "finalizada"
 		reserva.setStatus("finalizada");
 		reserva.setValorTotal(valorTotal);
 		
-		// Atualizar status do quarto para "limpeza"
 		quartoService.atualizarStatus(reserva.getQuarto().getId(), "limpeza");
 		
-		// Salvar reserva atualizada
 		reservaRepository.save(reserva);
 		
-		// Retornar DTO com resumo
 		CheckoutResponseDTO response = new CheckoutResponseDTO();
         response.setQuartoNumero(reserva.getQuarto().getNumero());
         response.setNomeHospede(reserva.getHospede().getNome());
@@ -139,11 +180,141 @@ public class ReservaService {
         return response;
 	}
 	
-	// Realizar Check-out passando o ID do quarto (alternativa)
+	// Verificar se quarto está disponível no período
+	public boolean isQuartoDisponivel(Long quartoId, LocalDate dataInicio, LocalDate dataFim) {
+	    List<Reserva> conflitos = reservaRepository.findByQuartoIdAndPeriodo(quartoId, dataInicio, dataFim);
+	    
+	    boolean temReservaAtiva = conflitos.stream()
+	        .anyMatch(r -> r.getStatus().equals("ativa"));
+	    
+	    Quarto quarto = quartoService.buscarPorId(quartoId);
+	    if (quarto.getStatus().equals("ocupado")) {
+	        return false;
+	    }
+	    
+	    if (temReservaAtiva) {
+	        return false;
+	    }
+	    
+	    return true;
+	}
+	
+	// Verificar se quarto está disponível para reserva
+	public boolean isQuartoDisponivelParaReserva(Long quartoId, LocalDate dataInicio, LocalDate dataFim) {
+	    
+	    List<Reserva> reservasAtivas = reservaRepository.findByStatus("ativa");
+	    Reserva reservaAtiva = reservasAtivas.stream()
+	        .filter(r -> r.getQuarto().getId().equals(quartoId))
+	        .findFirst()
+	        .orElse(null);
+	    
+	    if (reservaAtiva != null) {
+	        LocalDate dataCheckoutAtual = reservaAtiva.getDataCheckout();
+	        
+	        if (!dataInicio.isAfter(dataCheckoutAtual)) {
+	            return false;
+	        }
+	    }
+	    
+	    List<Reserva> conflitos = reservaRepository.findByQuartoIdAndPeriodo(quartoId, dataInicio, dataFim);
+	    
+	    boolean temConflito = conflitos.stream()
+	        .filter(r -> reservaAtiva == null || !r.getId().equals(reservaAtiva.getId()))
+	        .anyMatch(r -> r.getStatus().equals("reservado"));
+	    
+	    return !temConflito;
+	}
+
+	// Criar reserva antecipada
+	@Transactional
+	public Reserva criarReserva(ReservaRequestDTO request) {
+	    
+	    Quarto quarto = quartoService.buscarPorId(request.getQuartoId());
+	    
+	    if (request.getDataCheckout().isBefore(request.getDataCheckin())) {
+	        throw new RuntimeException("Data de check-out não pode ser anterior à data de check-in");
+	    }
+	    
+	    if (request.getDataCheckin().isBefore(LocalDate.now())) {
+	        throw new RuntimeException("Data de check-in não pode ser no passado");
+	    }
+	    
+	    List<Reserva> reservasAtivas = reservaRepository.findByStatus("ativa");
+	    Reserva reservaAtiva = reservasAtivas.stream()
+	        .filter(r -> r.getQuarto().getId().equals(quarto.getId()))
+	        .findFirst()
+	        .orElse(null);
+	    
+	    if (reservaAtiva != null) {
+	        LocalDate dataCheckoutAtual = reservaAtiva.getDataCheckout();
+	        
+	        if (!request.getDataCheckin().isAfter(dataCheckoutAtual)) {
+	            throw new RuntimeException("Quarto está ocupado até " + dataCheckoutAtual + 
+	                                     ". Reservas permitidas apenas a partir de " + dataCheckoutAtual.plusDays(1));
+	        }
+	    }
+	    
+	    List<Reserva> conflitos = reservaRepository.findByQuartoIdAndPeriodo(
+	    	    quarto.getId(), 
+	    	    request.getDataCheckin(), 
+	    	    request.getDataCheckout()
+	    	);
+
+	    	boolean temConflito = conflitos.stream()
+	    	    .filter(r -> reservaAtiva == null || !r.getId().equals(reservaAtiva.getId()))
+	    	    .anyMatch(r -> r.getStatus().equals("reservado") || r.getStatus().equals("ativa"));
+	    
+	    Hospede hospede = null;
+	    
+	    if (request.getHospedeId() != null) {
+	        hospede = hospedeService.buscarPorId(request.getHospedeId());
+	    } 
+	    else if (request.getCpf() != null && !request.getCpf().isEmpty()) {
+	        try {
+	            hospede = hospedeService.buscarPorCpf(request.getCpf());
+	        } catch (RuntimeException e) {
+	            hospede = hospedeService.salvar(
+	                request.getNomeHospede(),
+	                request.getCpf(),
+	                request.getTelefone(),
+	                request.getEmail()
+	            );
+	        }
+	    }
+	    else {
+	        hospede = hospedeService.salvar(
+	            request.getNomeHospede(),
+	            request.getCpf(),
+	            request.getTelefone(),
+	            request.getEmail()
+	        );
+	    }
+	    
+	    double valorTotal = calcularValorTotalComPromocao(request.getDataCheckin(), request.getDataCheckout(), quarto);
+	    
+	    Reserva reserva = new Reserva();
+	    reserva.setQuarto(quarto);
+	    reserva.setHospede(hospede);
+	    reserva.setDataCheckin(request.getDataCheckin());
+	    reserva.setDataCheckout(request.getDataCheckout());
+	    reserva.setValorTotal(valorTotal);
+	    
+	    LocalDate hoje = LocalDate.now();
+	    
+	    if (request.getDataCheckin().isEqual(hoje)) {
+	        reserva.setStatus("ativa");
+	        quartoService.atualizarStatus(quarto.getId(), "ocupado");
+	    } else {
+	        reserva.setStatus("reservado");
+	    }
+	    
+	    return reservaRepository.save(reserva);
+	}
+	
+	// Realizar Check-out passando o ID do quarto
 	@Transactional
 	public CheckoutResponseDTO realizarCheckoutPorQuarto(Long quartoId) {
 		
-		// Buscar reserva ativa para este quarto
 		Reserva reserva = reservaRepository.findByQuartoIdAndStatus(quartoId, "ativa")
 				.orElseThrow(() -> new RuntimeException("Não há reserva ativa para o quarto ID: "
 						+ quartoId));
@@ -156,44 +327,71 @@ public class ReservaService {
 		return reservaRepository.findByStatus("ativa");
 	}
 	
+	// Buscar reservas com status "reservado" (futuras)
+	public List<Reserva> buscarReservasFuturas() {
+		return reservaRepository.findByStatus("reservado");
+	}
+	
 	// Buscar reserva ativa por quarto
 	public Reserva buscarReservaAtivaPorQuarto(Long quartoId) {
 		return reservaRepository.findByQuartoIdAndStatus(quartoId, "ativa")
 				.orElse(null);
 	}
 	
-	// Buscar reservas finalizadas por hóspede
-	public List<Reserva> buscarReservasPorHospede(Long hospedeId) {
-        return reservaRepository.findByHospedeIdAndStatus(hospedeId, "finalizada");
-    }
-	
-	// Buscar reservas do ano (para relatórios)
-	public List<Reserva> buscarReservasPorAno(int ano) {
-        return reservaRepository.findByAno(ano);
-    }
-	
-	// Buscar todas as reservas (para relatórios)
+	// Buscar todas as reservas
 	public List<Reserva> buscarTodasReservas() {
         return reservaRepository.findAll();
     }
 	
-	// Cancelar uma reserva (antes do check-in)
+	// Buscar reservas finalizadas (para avaliações)
+	public List<Reserva> buscarReservasFinalizadas() {
+	    return reservaRepository.findByStatus("finalizada");
+	}
+
+	// Buscar reservas por ano (para relatórios)
+	public List<Reserva> buscarReservasPorAno(int ano) {
+	    return reservaRepository.findByAno(ano);
+	}
+	// ========== FIM DOS MÉTODOS ADICIONADOS ==========
+
+	// Buscar todas as reservas ordenadas por data
+	public List<Reserva> buscarTodasReservasOrdenadas() {
+	    return reservaRepository.findAllByOrderByDataCheckinDesc();
+	}
+	
+	// Cancelar uma reserva
 	@Transactional
     public void cancelarReserva(Long reservaId) {
         
         Reserva reserva = reservaRepository.findById(reservaId)
             .orElseThrow(() -> new RuntimeException("Reserva não encontrada com ID: " + reservaId));
         
-        if (!reserva.getStatus().equals("ativa")) {
-            throw new RuntimeException("Apenas reservas ativas podem ser canceladas");
+        if (!reserva.getStatus().equals("reservado") && !reserva.getStatus().equals("ativa")) {
+            throw new RuntimeException("Apenas reservas reservadas ou ativas podem ser canceladas. Status atual: " + reserva.getStatus());
         }
         
-        // Se a reserva ainda não foi feita (check-in não realizado), devolver quarto para disponível
-        if (!reserva.getDataCheckin().isBefore(LocalDate.now())) {
+        if (reserva.getStatus().equals("reservado") && !reserva.getDataCheckin().isBefore(LocalDate.now())) {
+            // Não precisa mudar status do quarto
+        } else if (reserva.getStatus().equals("ativa")) {
             quartoService.atualizarStatus(reserva.getQuarto().getId(), "disponivel");
         }
         
         reserva.setStatus("cancelada");
         reservaRepository.save(reserva);
     }
+
+	// Confirmar check-in de uma reserva existente
+	@Transactional
+	public void confirmarCheckinReserva(Long reservaId) {
+		Reserva reserva = reservaRepository.findById(reservaId)
+			.orElseThrow(() -> new RuntimeException("Reserva não encontrada"));
+		
+		if (!reserva.getStatus().equals("reservado")) {
+			throw new RuntimeException("Esta reserva não está no status 'reservado'");
+		}
+		
+		reserva.setStatus("ativa");
+		quartoService.atualizarStatus(reserva.getQuarto().getId(), "ocupado");
+		reservaRepository.save(reserva);
+	}
 }

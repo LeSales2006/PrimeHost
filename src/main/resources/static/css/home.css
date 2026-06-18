@@ -640,3 +640,59 @@ footer {
     max-width: 350px;
   }
 }
+
+/* Áreas de Lazer com imagem */
+.area-card {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  overflow: hidden;
+  text-align: center;
+  transition: all 0.4s;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.area-card:hover {
+  transform: translateY(-10px);
+  background: rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 175, 55, 0.5);
+}
+
+.area-card-img {
+  overflow: hidden;
+  height: 180px;
+}
+
+.area-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.area-card:hover .area-card-img img {
+  transform: scale(1.1);
+}
+
+.area-icon {
+  font-size: 40px;
+  margin-top: 15px;
+}
+
+.area-card h3 {
+  color: #d4af37;
+  font-size: 20px;
+  margin: 10px 0;
+  padding: 0 15px;
+}
+
+.area-card p {
+  color: #ccc;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 0 15px 15px;
+}
+
+.area-horario {
+  padding-bottom: 15px;
+}

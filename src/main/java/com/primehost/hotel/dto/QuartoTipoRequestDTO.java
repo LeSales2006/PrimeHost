@@ -5,13 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class QuartoTipoRequestDTO {
 
 	@NotBlank(message = "Nome é obrigatório")
@@ -35,4 +29,68 @@ public class QuartoTipoRequestDTO {
 	    
 	@NotBlank(message = "Informação das camas é obrigatória")
 	private String camas;
+	
+	// Construtor vazio
+	public QuartoTipoRequestDTO() {
+	}
+	
+	// Construtor com todos os campos
+	public QuartoTipoRequestDTO(String nome, String foto, Double preco, String descricao, Integer capacidade, String camas) {
+		this.nome = nome;
+		this.foto = foto;
+		this.preco = preco;
+		this.descricao = descricao;
+		this.capacidade = capacidade;
+		this.camas = camas;
+	}
+	
+	// Getters
+	public String getNome() {
+		return nome;
+	}
+	
+	public String getFoto() {
+		return foto;
+	}
+	
+	public Double getPreco() {
+		return preco;
+	}
+	
+	public String getDescricao() {
+		return descricao;
+	}
+	
+	public Integer getCapacidade() {
+		return capacidade;
+	}
+	
+	public String getCamas() {
+		return camas;
+	}
+	
+	// Setters
+	public void setNome(String nome) {
+		this.nome = nome;
+	}
+	
+	public void setFoto(String foto) {
+		this.foto = foto;
+	}
+	
+	public void setPreco(Double preco) {
+		this.preco = preco;
+	}
+	
+	public void setDescricao(String descricao) {
+		this.descricao = descricao;
+	}
+	
+	public void setCapacidade(Integer capacidade) {
+		this.capacidade = capacidade;
+	}
+	
+	public void setCamas(String camas) {
+		this.camas = camas;
+	}
 }

@@ -1,13 +1,12 @@
 const API = "http://localhost:8080/api/admin";
+const API_BASE = "http://localhost:8080/api";
 
 let tiposQuartos = [];
 let quartos = [];
 let areasLazer = [];
 let itemToDelete = null;
 
-// =====================
 // INICIALIZAÇÃO
-// =====================
 document.addEventListener("DOMContentLoaded", async () => {
     if (typeof AOS !== "undefined") {
         AOS.init({ duration: 1000, once: true, offset: 100 });
@@ -17,15 +16,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     initTabs();
     initFiltros();
     initConfirmDelete();
+    initPromocaoCheckbox();
 
     await carregarTiposQuartos();
     await carregarQuartos();
     await carregarAreasLazer();
+    await carregarDadosUsuario();
 });
 
-// =====================
+// Inicializar checkbox de promoção
+function initPromocaoCheckbox() {
+    const checkbox = document.getElementById("tipoTemPromocao");
+    if (checkbox) {
+        checkbox.addEventListener("change", function() {
+            const promoFields = document.getElementById("promocaoFields");
+            if (promoFields) {
+                promoFields.style.display = this.checked ? "block" : "none";
+            }
+        });
+    }
+}
+
 // HEADER
-// =====================
 function initHeaderScroll() {
     window.addEventListener("scroll", () => {
         const header = document.querySelector("header");
@@ -36,9 +48,7 @@ function initHeaderScroll() {
     });
 }
 
-// =====================
 // ABAS
-// =====================
 function initTabs() {
     const tabBtns = document.querySelectorAll(".tab-btn");
     const sections = document.querySelectorAll(".admin-section");
@@ -60,9 +70,7 @@ function initTabs() {
     document.querySelector(".tab-btn.active")?.click();
 }
 
-// =====================
 // CONVERTER IMAGEM
-// =====================
 function converterImagemBase64(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -74,9 +82,7 @@ function converterImagemBase64(file) {
     });
 }
 
-// =====================
 // TIPOS DE QUARTO
-// =====================
 async function carregarTiposQuartos() {
     try {
         const response = await fetch(`${API}/tipos`);
@@ -102,8 +108,17 @@ function renderTiposQuartos() {
         return;
     }
 
-    grid.innerHTML = tiposQuartos.map(tipo => `
-        <div class="tipo-card">
+    grid.innerHTML = tiposQuartos.map(tipo => {
+        const temPromocao = tipo.temPromocao === true;
+        const badgePromocao = temPromocao 
+            ? `<div style="position: absolute; top: 10px; right: 10px; background: #ff4444; color: white; padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: bold; z-index: 10;">
+                  <i class="fas fa-tag"></i> ${tipo.descricaoPromocao || 'PROMOÇÃO'}
+               </div>` 
+            : '';
+        
+        return `
+        <div class="tipo-card" style="position: relative;">
+            ${badgePromocao}
             <div class="tipo-card-img">
                 <img src="${tipo.foto}" alt="${tipo.nome}" onerror="this.src='img/quarto1.png'">
             </div>
@@ -112,7 +127,10 @@ function renderTiposQuartos() {
                 <h3>${tipo.nome}</h3>
 
                 <div class="tipo-preco">
-                    R$ ${Number(tipo.preco).toFixed(2)}
+                    ${temPromocao && tipo.precoPromocional ? 
+                        `<span style="text-decoration:line-through; font-size:14px; color:#999;">R$ ${Number(tipo.preco).toFixed(2)}</span><br>
+                         <span style="color:#ff4444; font-size:20px;">R$ ${Number(tipo.precoPromocional).toFixed(2)}</span>` : 
+                        `R$ ${Number(tipo.preco).toFixed(2)}`}
                     <span style="font-size:14px;">/diária</span>
                 </div>
 
@@ -124,6 +142,13 @@ function renderTiposQuartos() {
                 <div class="tipo-descricao">
                     ${tipo.descricao?.length > 100 ? tipo.descricao.substring(0, 100) + "..." : tipo.descricao}
                 </div>
+                
+                ${temPromocao ? 
+                    `<div style="background: #fff3cd; padding: 8px; border-radius: 5px; margin: 10px 0; font-size: 12px; border-left: 3px solid #ff4444;">
+                        <i class="fas fa-fire" style="color:#ff4444;"></i> 
+                        <strong style="color:#ff4444;">PROMOÇÃO!</strong> 
+                        ${tipo.descricaoPromocao || 'Aproveite este desconto especial!'}
+                     </div>` : ''}
 
                 <div class="card-actions">
                     <button class="btn-edit" onclick="editarTipoQuarto(${tipo.id})">
@@ -136,7 +161,7 @@ function renderTiposQuartos() {
                 </div>
             </div>
         </div>
-    `).join("");
+    `}).join("");
 }
 
 function abrirModalTipoQuarto(editar = false, dados = null) {
@@ -155,6 +180,17 @@ function abrirModalTipoQuarto(editar = false, dados = null) {
         document.getElementById("tipoCapacidade").value = dados.capacidade;
         document.getElementById("tipoCamas").value = dados.camas;
         document.getElementById("tipoFoto").value = "";
+        
+        // Promoção
+        const temPromocao = dados.temPromocao === true;
+        document.getElementById("tipoTemPromocao").checked = temPromocao;
+        document.getElementById("tipoPrecoPromocional").value = dados.precoPromocional || "";
+        document.getElementById("tipoDescricaoPromocao").value = dados.descricaoPromocao || "";
+        
+        const promoFields = document.getElementById("promocaoFields");
+        if (promoFields) {
+            promoFields.style.display = temPromocao ? "block" : "none";
+        }
 
     } else {
         if (title) title.innerHTML = '<i class="fas fa-bed"></i> Cadastrar Tipo de Quarto';
@@ -162,6 +198,14 @@ function abrirModalTipoQuarto(editar = false, dados = null) {
         document.getElementById("formTipoQuarto").reset();
         document.getElementById("tipoQuartoId").value = "";
         document.getElementById("tipoCapacidade").value = 2;
+        document.getElementById("tipoTemPromocao").checked = false;
+        document.getElementById("tipoPrecoPromocional").value = "";
+        document.getElementById("tipoDescricaoPromocao").value = "";
+        
+        const promoFields = document.getElementById("promocaoFields");
+        if (promoFields) {
+            promoFields.style.display = "none";
+        }
     }
 
     modal.style.display = "flex";
@@ -186,11 +230,20 @@ async function salvarTipoQuarto() {
     const descricao = document.getElementById("tipoDescricao").value.trim();
     const capacidade = parseInt(document.getElementById("tipoCapacidade").value);
     const camas = document.getElementById("tipoCamas").value.trim();
-
     const file = document.getElementById("tipoFoto").files[0];
+    
+    // Promoção
+    const temPromocao = document.getElementById("tipoTemPromocao").checked;
+    const precoPromocional = temPromocao ? parseFloat(document.getElementById("tipoPrecoPromocional").value) : null;
+    const descricaoPromocao = temPromocao ? document.getElementById("tipoDescricaoPromocao").value.trim() : null;
 
     if (!nome || isNaN(preco) || !descricao || isNaN(capacidade) || !camas) {
         alert("Preencha todos os campos obrigatórios.");
+        return;
+    }
+    
+    if (temPromocao && (!precoPromocional || precoPromocional >= preco)) {
+        alert("Preço promocional deve ser menor que o preço original!");
         return;
     }
 
@@ -206,7 +259,17 @@ async function salvarTipoQuarto() {
         return;
     }
 
-    const dados = { nome, foto: fotoBase64, preco, descricao, capacidade, camas };
+    const dados = { 
+        nome, 
+        foto: fotoBase64, 
+        preco, 
+        descricao, 
+        capacidade, 
+        camas,
+        temPromocao,
+        precoPromocional,
+        descricaoPromocao
+    };
 
     const metodo = id ? "PUT" : "POST";
     const url = id ? `${API}/tipos/${id}` : `${API}/tipos`;
@@ -237,9 +300,7 @@ async function salvarTipoQuarto() {
     }
 }
 
-// =====================
 // QUARTOS
-// =====================
 async function carregarQuartos() {
     try {
         const response = await fetch(`${API}/quartos`);
@@ -285,11 +346,7 @@ function renderQuartos() {
         disponivel: { label: "Disponível", class: "status-disponivel" },
         ocupado: { label: "Ocupado", class: "status-ocupado" },
         reservado: { label: "Reservado", class: "status-reservado" },
-        limpeza: { label: "Em Limpeza", class: "status-limpeza" },
-        DISPONIVEL: { label: "Disponível", class: "status-disponivel" },
-        OCUPADO: { label: "Ocupado", class: "status-ocupado" },
-        RESERVADO: { label: "Reservado", class: "status-reservado" },
-        LIMPEZA: { label: "Em Limpeza", class: "status-limpeza" }
+        limpeza: { label: "Em Limpeza", class: "status-limpeza" }
     };
 
     tbody.innerHTML = filtrados.map(quarto => {
@@ -398,9 +455,7 @@ async function salvarQuarto() {
     }
 }
 
-// =====================
 // ÁREAS DE LAZER
-// =====================
 async function carregarAreasLazer() {
     try {
         const response = await fetch(`${API}/areas`);
@@ -556,9 +611,7 @@ async function salvarAreaLazer() {
     }
 }
 
-// =====================
 // SELECTS E FILTROS
-// =====================
 function atualizarFiltroTipos() {
     const filtroSelect = document.getElementById("filtroTipoQuarto");
     const quartoTipoSelect = document.getElementById("quartoTipo");
@@ -584,9 +637,7 @@ function initFiltros() {
     document.getElementById("searchQuarto")?.addEventListener("input", renderQuartos);
 }
 
-// =====================
 // EXCLUSÃO
-// =====================
 function confirmarExclusao(tipo, id, nome) {
     itemToDelete = { tipo, id };
 
@@ -650,8 +701,122 @@ async function excluirDireto() {
 }
 
 // =====================
+// FUNCOES AUXILIARES
+// =====================
+
+function formatarData(dataISO) {
+    if (!dataISO) return "-";
+    const partes = dataISO.split("-");
+    if (partes.length !== 3) return dataISO;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+// =====================
+// DADOS DO USUÁRIO (MINHA CONTA)
+// =====================
+
+// Carregar dados do usuário logado do banco
+async function carregarDadosUsuario() {
+    try {
+        const usuarioId = sessionStorage.getItem("usuarioId");
+        if (!usuarioId) {
+            // Se não tiver usuário logado, redirecionar para login
+            window.location.href = "login.html";
+            return;
+        }
+        
+        const response = await fetch(`${API_BASE}/usuario/${usuarioId}`);
+        if (!response.ok) throw new Error("Erro ao buscar usuário");
+        
+        const usuario = await response.json();
+        
+        document.getElementById("dadosPessoais").innerHTML = `
+            <div class="info-row">
+                <div class="info-label"><i class="fas fa-user"></i> Nome:</div>
+                <div class="info-value">${usuario.nome || "-"}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label"><i class="fas fa-envelope"></i> E-mail:</div>
+                <div class="info-value">${usuario.email || "-"}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label"><i class="fas fa-phone"></i> Telefone:</div>
+                <div class="info-value">${usuario.telefone || "-"}</div>
+            </div>
+        `;
+        
+        // Salvar dados atuais no sessionStorage para uso no modal
+        sessionStorage.setItem("usuarioNome", usuario.nome);
+        sessionStorage.setItem("usuarioEmail", usuario.email);
+        sessionStorage.setItem("usuarioTelefone", usuario.telefone);
+        
+    } catch (erro) {
+        console.error("Erro ao carregar dados do usuário:", erro);
+        document.getElementById("dadosPessoais").innerHTML = `
+            <div class="info-row">
+                <div class="info-label">Status:</div>
+                <div class="info-value" style="color:red;">Erro ao carregar dados. Faça login novamente.</div>
+            </div>
+        `;
+    }
+}
+
+// Abrir modal de editar perfil
+function abrirModalEditarPerfil() {
+    const modal = document.getElementById("modalEditarPerfil");
+    if (modal) {
+        document.getElementById("perfilNome").value = sessionStorage.getItem("usuarioNome") || "";
+        document.getElementById("perfilEmail").value = sessionStorage.getItem("usuarioEmail") || "";
+        document.getElementById("perfilTelefone").value = sessionStorage.getItem("usuarioTelefone") || "";
+        modal.style.display = "flex";
+    }
+}
+
+// Salvar edição de perfil no banco
+async function salvarPerfil() {
+    const nome = document.getElementById("perfilNome").value.trim();
+    const email = document.getElementById("perfilEmail").value.trim();
+    const telefone = document.getElementById("perfilTelefone").value.trim();
+    
+    if (!nome || !email || !telefone) {
+        alert("Preencha todos os campos!");
+        return;
+    }
+    
+    const usuarioId = sessionStorage.getItem("usuarioId");
+    
+    try {
+        const response = await fetch(`${API_BASE}/usuario/${usuarioId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome, email, telefone })
+        });
+        
+        if (!response.ok) {
+            const erro = await response.text();
+            throw new Error(erro);
+        }
+        
+        alert("Perfil atualizado com sucesso!");
+        
+        // Atualizar sessionStorage
+        sessionStorage.setItem("usuarioNome", nome);
+        sessionStorage.setItem("usuarioEmail", email);
+        sessionStorage.setItem("usuarioTelefone", telefone);
+        
+        fecharModal("modalEditarPerfil");
+        carregarDadosUsuario();
+        
+    } catch (erro) {
+        console.error("Erro ao atualizar perfil:", erro);
+        alert("Erro ao atualizar perfil: " + erro.message);
+    }
+}
+
+// =====================
 // MODAIS
 // =====================
+
 function fecharModal(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) modal.style.display = "none";
@@ -662,12 +827,12 @@ window.addEventListener("click", (e) => {
         "modalTipoQuarto",
         "modalQuarto",
         "modalAreaLazer",
-        "modalConfirmDelete"
+        "modalConfirmDelete",
+        "modalReserva"
     ];
 
     modais.forEach(modalId => {
         const modal = document.getElementById(modalId);
-
         if (modal && e.target === modal) {
             modal.style.display = "none";
         }

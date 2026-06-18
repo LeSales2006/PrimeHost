@@ -59,18 +59,18 @@ public class QuartoService {
 			throw new RuntimeException("Já existe um quarto cadastrado com esse número: "+ numero);
 		}
 		
-		//Buscar o tipo do quarto
+		// Buscar o tipo do quarto
 		QuartoTipo tipo = quartoTipoRepository.findById(tipoId)
 				.orElseThrow(() -> new RuntimeException("Tipo de quarto ao encontrado com "
 						+ "ID: "+ tipoId));
 	
-		//Validar Status
+		// Validar Status
 		if (!statusValido(status)) {
 			throw new RuntimeException("Status inválido: " + status + ". Use: disponivel, "
 					+ "ocupado, reservado ou limpeza");
 		}
 		
-		//Criar e Salvar quarto
+		// Criar e Salvar quarto
 		Quarto quarto = new Quarto();
 		quarto.setNumero(numero);
 		quarto.setStatus(status);
@@ -79,7 +79,7 @@ public class QuartoService {
 		return quartoRepository.save(quarto);
 	}
 
-	    //Sobrecarga: salvar recebendo objeto Quarto (para edição)
+	    // Sobrecarga: salvar recebendo objeto Quarto (para edição)
 	
 	    @Transactional
 	    public Quarto salvar(Quarto quarto) {
@@ -89,56 +89,56 @@ public class QuartoService {
 	    @Transactional
 	    public Quarto atualizarStatus(Long id, String novoStatus) {
 		
-		//Buscar quarto
+		// Buscar quarto
 		Quarto quarto = buscarPorId(id);
 		
-		//Validar novo status
+		//V alidar novo status
 		if (!statusValido(novoStatus)) {
 			throw new RuntimeException("Status inválido: " + novoStatus);
 		}
 		
-		//Regras de negócio para transição de status
+		// Regras de negócio para transição de status
 		String statusAtual = quarto.getStatus();
 		
-		//Não pode ocupar um quarto que não está disponível
+		// Não pode ocupar um quarto que não está disponível
 		if (novoStatus.equals("ocupado") && !statusAtual.equals("disponivel")) {
 			throw new RuntimeException("Não é possível ocupar um quarto que não está disponível. "
 					+ "Status atual: " + statusAtual);
 		}
 		
-		//Não pode colocar em limpeza se não estiver ocupado
+		// Não pode colocar em limpeza se não estiver ocupado
 		if (novoStatus.equals("limpeza") && !statusAtual.equals("ocupado")) {
             throw new RuntimeException("Apenas quartos ocupados podem ser enviados para limpeza. "
             		+ "Status atual: " + statusAtual);
         }
 		
-		//Atualizar e salvar
+		// Atualizar e salvar
 		quarto.setStatus(novoStatus);
 		return quartoRepository.save(quarto);
 	}
 	
 	    @Transactional
 	    public void excluir(Long id) {
-	    	//Verificar se o quarto existe
+	    	// Verificar se o quarto existe
 	    	Quarto quarto = buscarPorId(id);
 	    	
-	    	//Regra de negócio: Não pode excluir ocupado
+	    	// Regra de negócio: Não pode excluir ocupado
 	    	if (quarto.getStatus().equals("ocupado")) {
 	    		throw new RuntimeException("Não é possível excluir um quarto ocupado. Faça o "
 	    				+ "check-out primeiro.");
 	    	}
 	    	
-	    	//Regra de negócio: Não pode excluir em limpeza
+	    	// Regra de negócio: Não pode excluir em limpeza
 	    	if (quarto.getStatus().equals("limpeza")) {
 	    		throw new RuntimeException("Não é possível excluir um quarto em limpeza. Aguarde "
 	    				+ "a liberação.");
 	    	}
 	    	
-	    	//Excluir
+	    	// Excluir
 	    	quartoRepository.deleteById(id);
 	    }
 	    
-	    	//Método de validação de status
+	    	// Método de validação de status
 	    private boolean statusValido(String status) {
 	        return status.equals("disponivel") || 
 	               status.equals("ocupado") || 

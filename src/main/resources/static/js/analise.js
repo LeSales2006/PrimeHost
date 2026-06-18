@@ -11,6 +11,9 @@ let graficoAvaliacoes = null;
 // Meses para os gráficos
 const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
+// Meses completos para tabela
+const mesesCompletos = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
 // Inicializar
 document.addEventListener("DOMContentLoaded", () => {
     AOS.init({ duration: 1000, once: true, offset: 100 });
@@ -29,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     carregarRankingQuartos();
     carregarAvaliacoes();
     carregarReservasParaAvaliar();
+    carregarTabelaFaturamento(anoSelecionado);
     
     // Configurar filtro de ano
     document.getElementById("anoSelect").value = anoSelecionado;
@@ -207,6 +211,44 @@ async function carregarRankingQuartos() {
         
     } catch (erro) {
         console.error("Erro ao carregar ranking:", erro);
+    }
+}
+
+// =====================
+// TABELA FATURAMENTO DETALHADO
+// =====================
+
+async function carregarTabelaFaturamento(ano) {
+    try {
+        const response = await fetch(`${API_URL}/analise/faturamento/detalhado?ano=${ano}`);
+        if (!response.ok) throw new Error("Erro ao carregar detalhamento");
+        
+        const dados = await response.json();
+        const tbody = document.getElementById("tabelaFaturamentoBody");
+        
+        if (!tbody) return;
+        
+        if (dados.length === 0) {
+            tbody.innerHTML = `</td><td colspan="5" style="text-align:center;">Nenhum dado disponível</td><tr>`;
+            return;
+        }
+        
+        tbody.innerHTML = dados.map(item => `
+            <tr>
+                <td>${item.mes}</td>
+                <td>${item.diarias}</td>
+                <td>R$ ${formatarMoeda(item.faturamento)}</td>
+                <td>${item.ocupacao}%</td>
+                <td>${item.avaliacao} ★</td>
+            </tr>
+        `).join("");
+        
+    } catch (erro) {
+        console.error("Erro ao carregar tabela:", erro);
+        const tbody = document.getElementById("tabelaFaturamentoBody");
+        if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">Erro ao carregar dados</td></tr>`;
+        }
     }
 }
 
@@ -420,6 +462,7 @@ function filtrarAno() {
     carregarResumo(anoSelecionado);
     carregarFaturamento(anoSelecionado);
     carregarOcupacao(anoSelecionado);
+    carregarTabelaFaturamento(anoSelecionado);
     // Ranking e avaliações não dependem do ano
 }
 

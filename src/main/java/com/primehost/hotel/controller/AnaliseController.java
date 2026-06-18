@@ -7,6 +7,8 @@ import com.primehost.hotel.service.ReservaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,57 @@ public class AnaliseController {
     public ResponseEntity<List<Map<String, Object>>> getRankingQuartos() {
         List<Map<String, Object>> ranking = analiseService.getRankingQuartos();
         return ResponseEntity.ok(ranking);
+    }
+    
+ // Buscar todas as reservas
+    @GetMapping("/reservas")
+    public ResponseEntity<List<Reserva>> listarTodasReservas() {
+        List<Reserva> reservas = reservaService.buscarTodasReservas();
+        return ResponseEntity.ok(reservas);
+    }
+
+    // Cancelar reserva
+    @PostMapping("/reservas/{id}/cancelar")
+    public ResponseEntity<Void> cancelarReserva(@PathVariable Long id) {
+        reservaService.cancelarReserva(id);
+        return ResponseEntity.ok().build();
+    }
+
+    // Verificar disponibilidade do quarto
+    @GetMapping("/quartos/disponibilidade")
+    public ResponseEntity<Boolean> verificarDisponibilidade(
+            @RequestParam Long quartoId,
+            @RequestParam LocalDate dataInicio,
+            @RequestParam LocalDate dataFim) {
+        
+        boolean disponivel = reservaService.isQuartoDisponivel(quartoId, dataInicio, dataFim);
+        return ResponseEntity.ok(disponivel);
+    }
+    
+ // Detalhamento de faturamento mensal (completo)
+    @GetMapping("/faturamento/detalhado")
+    public ResponseEntity<List<Map<String, Object>>> getFaturamentoDetalhado(@RequestParam int ano) {
+        List<Reserva> reservas = reservaService.buscarReservasPorAno(ano);
+        double[] faturamentoMensal = analiseService.calcularFaturamentoMensal(reservas, ano);
+        double[] ocupacaoMensal = analiseService.calcularOcupacaoMensal(ano);
+        double[] avaliacaoMensal = analiseService.calcularAvaliacaoMensal(ano);
+        long[] diariasVendidas = analiseService.calcularDiariasVendidas(reservas, ano);
+        
+        List<Map<String, Object>> resultado = new ArrayList<>();
+        String[] meses = {"Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", 
+                          "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"};
+        
+        for (int i = 0; i < 12; i++) {
+            Map<String, Object> linha = new HashMap<>();
+            linha.put("mes", meses[i]);
+            linha.put("diarias", diariasVendidas[i]);
+            linha.put("faturamento", faturamentoMensal[i]);
+            linha.put("ocupacao", Math.round(ocupacaoMensal[i] * 10.0) / 10.0);
+            linha.put("avaliacao", Math.round(avaliacaoMensal[i] * 10.0) / 10.0);
+            resultado.add(linha);
+        }
+        
+        return ResponseEntity.ok(resultado);
     }
 
     // Listar todas as avaliações

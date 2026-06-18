@@ -9,6 +9,7 @@ import com.primehost.hotel.repository.ReservaRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
@@ -26,9 +27,7 @@ public class AnaliseService {
         this.avaliacaoRepository = avaliacaoRepository;
     }
 
-    /**
-     * Calcular faturamento mensal para um determinado ano
-     */
+    // Calcular faturamento mensal para um determinado ano
     public double[] calcularFaturamentoMensal(List<Reserva> reservas, int ano) {
         double[] faturamentoMensal = new double[12];
         
@@ -42,9 +41,9 @@ public class AnaliseService {
         return faturamentoMensal;
     }
 
-    /**
-     * Calcular taxa de ocupação mensal
-     */
+ 
+     // Calcular taxa de ocupação mensal
+
     public double[] calcularOcupacaoMensal(int ano) {
         double[] ocupacaoMensal = new double[12];
         long totalQuartos = quartoRepository.count();
@@ -79,9 +78,8 @@ public class AnaliseService {
         return ocupacaoMensal;
     }
 
-    /**
-     * Ranking dos quartos mais reservados
-     */
+     // Ranking dos quartos mais reservados
+
     public List<Map<String, Object>> getRankingQuartos() {
         List<Reserva> todasReservas = reservaRepository.findAll();
         Map<String, Integer> contagemPorTipo = new HashMap<>();
@@ -107,16 +105,16 @@ public class AnaliseService {
         return ranking.stream().limit(5).toList();
     }
 
-    /**
-     * Listar todas as avaliações (mais recentes primeiro)
-     */
+
+     // Listar todas as avaliações (mais recentes primeiro)
+
     public List<Avaliacao> listarAvaliacoes() {
         return avaliacaoRepository.findAllByOrderByDataDesc();
     }
 
-    /**
-     * Salvar nova avaliação vinculada a uma reserva
-     */
+
+     // Salvar nova avaliação vinculada a uma reserva
+
     public Avaliacao salvarAvaliacao(Avaliacao avaliacao, Long reservaId) {
         Reserva reserva = reservaRepository.findById(reservaId)
             .orElseThrow(() -> new RuntimeException("Reserva não encontrada com ID: " + reservaId));
@@ -146,17 +144,53 @@ public class AnaliseService {
         return avaliacaoRepository.existsByReservaId(reservaId);
     }
 
-    /**
-     * Calcular média das avaliações
-     */
+     // Calcular média das avaliações
+
     public double calcularMediaAvaliacoes() {
         Double media = avaliacaoRepository.calcularMediaNotas();
         return media != null ? media : 0.0;
     }
+    
+ // Calcular diárias vendidas por mês
+    public long[] calcularDiariasVendidas(List<Reserva> reservas, int ano) {
+        long[] diariasMensal = new long[12];
+        
+        for (Reserva reserva : reservas) {
+            if (reserva.getDataCheckin().getYear() == ano) {
+                int mes = reserva.getDataCheckin().getMonthValue() - 1;
+                long dias = ChronoUnit.DAYS.between(reserva.getDataCheckin(), reserva.getDataCheckout());
+                diariasMensal[mes] += dias;
+            }
+        }
+        
+        return diariasMensal;
+    }
 
-    /**
-     * Resumo completo para o dashboard
-     */
+    // Calcular média de avaliações por mês
+    public double[] calcularAvaliacaoMensal(int ano) {
+        double[] avaliacaoMensal = new double[12];
+        int[] contagemMensal = new int[12];
+        
+        List<Avaliacao> avaliacoes = avaliacaoRepository.findAll();
+        
+        for (Avaliacao av : avaliacoes) {
+            int mes = av.getData().getMonthValue() - 1;
+            avaliacaoMensal[mes] += av.getNota();
+            contagemMensal[mes]++;
+        }
+        
+        for (int i = 0; i < 12; i++) {
+            if (contagemMensal[i] > 0) {
+                avaliacaoMensal[i] = avaliacaoMensal[i] / contagemMensal[i];
+            }
+        }
+        
+        return avaliacaoMensal;
+    }
+    
+    
+     // Resumo completo para o dashboard
+     
     public Map<String, Object> getResumo(int ano) {
         List<Reserva> reservasDoAno = reservaRepository.findByAno(ano);
         
